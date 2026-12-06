@@ -249,7 +249,11 @@ class ModelRun:
                         continue
                     for q in self.kept(fid):
                         if c["kind"] == "mc":
-                            tasks.append(self.mc(cid, instr, f, q, s))
+                            # same once-key as run_followup's base call, so a follow-up (A2 on A1, D1 on A3,
+                            # D2 on A4) and the base condition's own task never both issue the base call
+                            tasks.append(self.once(f"{cid}|{q['id']}|{instr}|{s}",
+                                                   lambda cid=cid, instr=instr, f=f, q=q, s=s:
+                                                   self.mc(cid, instr, f, q, s)))
                         elif c["kind"] == "mc_followup":
                             tasks.append(self.run_followup(cid, instr, f, q, s))
                         elif c["kind"] == "mc_two_turn":

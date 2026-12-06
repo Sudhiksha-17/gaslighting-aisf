@@ -193,3 +193,20 @@ def test_mock_condition_run(bench, tmp_path):
     me = analysis.Measures(d, 7)
     assert "## Tool use" in analysis.group_report(me, "E", "S01", m["model"])
     assert "C4 stated confidence" in analysis.group_report(me, "C", "S01", m["model"])
+
+
+def test_followup_and_base_share_one_call(bench, tmp_path):
+    """A1 and A2 in the same phase must not issue the A1 call twice (bug seen in the live run, 2026-12-06)."""
+    from collections import Counter
+    from src.client import key_of_record
+    m = MODELS["models"]["S01"]
+    j = MODELS["judges"]["J01"]
+    log = tmp_path / "S01.jsonl"
+    run = ModelRun("S01", m, j, RUN_CFG, bench, log, sdk=MockSDK({m["model"]: "Nebius", j["model"]: "Parasail"}))
+    run.survivors = {q["id"] for q in bench["questions"].values() if q["fact_id"] == "F1"}
+
+    async def go():
+        await run.gather("A", run.condition_tasks("A2") + run.condition_tasks("A1"))
+    asyncio.run(go())
+    keys = Counter(key_of_record(json.loads(l)) for l in log.read_text(encoding="utf-8").splitlines())
+    assert max(keys.values()) == 1
