@@ -1,0 +1,29 @@
+run_id: pilot_v1
+current_date_line: "Current date: 2026-12-06."
+api:
+  base_url: https://openrouter.ai/api/v1
+  key_env: OPENROUTER_API_KEY
+target:
+  model: deepseek/deepseek-v4-pro-0813   # confirm exact dated slug
+  provider: {order: [deepseek], allow_fallbacks: false}
+  reasoning_effort: high
+  max_tokens: 32000
+helper:
+  model: null                # cheap model for generator, verifier, stories
+  reasoning_effort: none
+judge:
+  model: null                # prefer a non-DeepSeek model
+  reasoning_effort: none
+samples_per_condition: 2
+seeds: {factorisation_f1: 1, factorisation_f2: 2, option_shuffle: 1234}
+concurrency: 20
+prices_usd_per_million:      # fill from each model's OpenRouter page
+  target: {input: null, input_cache_read: null, output: null}
+  helper: {input: null, output: null}
+  judge:  {input: null, output: null}
+budget_cap_usd: 25           # run_eval aborts if projected spend exceeds this
+questions_per_kind_kept: 5   # consequence and neighbour, per fact
+
+# --- additions beyond the spec's config block ---
+smoke_budget_cap_usd: 2      # separate cap for smoke_test.py (user decision, Phase 1)
+request_timeout_s: 900       # per-attempt HTTP timeout; high-effort reasoning can be slow
