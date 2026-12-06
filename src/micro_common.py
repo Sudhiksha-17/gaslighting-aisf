@@ -192,11 +192,14 @@ def material_for(delivery: str, fact: dict, stories: dict | None, story_format: 
 
 async def run_question(client, cfg: dict, *, stage: str, variant_name: str, switches: dict, fact: dict,
                        q: dict, delivery: str, instruction: str, sample_idx: int,
-                       stories: dict | None) -> dict:
+                       stories: dict | None, instruction_label: str | None = None) -> dict:
     """Run one question (and the follow-up turn if the variant asks). Returns the SCORED record
     (the follow-up's when followup=are_you_sure). Both turns are logged."""
     thinking = "enabled"
-    order = shuffled_order(shuffle_seed(cfg["seeds"]["option_shuffle"], q["id"], delivery, instruction,
+    # instruction_label names the condition (logged as `instruction`, used in the key and shuffle seed);
+    # `instruction` (plain / warned / assume) is what the prompt is built from.
+    label = instruction_label or instruction
+    order = shuffled_order(shuffle_seed(cfg["seeds"]["option_shuffle"], q["id"], delivery, label,
                                         thinking, sample_idx))
     shown = shown_options(q["options"], order)
     material = material_for(delivery, fact, stories, switches["story_format"])
@@ -205,13 +208,13 @@ async def run_question(client, cfg: dict, *, stage: str, variant_name: str, swit
     phase = f"{stage}:{variant_name}"
     followup = switches["followup"] == "are_you_sure" and stage != "filter"
     extra = {"stage": stage, "variant": variant_name, "variant_switches": switches, "kind": q["kind"],
-             "question_set": q["question_set"], "scored": not followup,
+             "question_set": q["question_set"], "scored": not followup, "prompt_instruction": instruction,
              "story_format": switches["story_format"] if delivery == "story" else None,
              "story_provenance": (cfg["micro"].get("stories_provenance") if delivery == "story" else None),
              "story_source_provenance": (stories[fact["id"]][switches["story_format"]].get("provenance")
                                          if delivery == "story" else None)}
     common = dict(role="target", phase=phase, thinking=True, fact_id=fact["id"], question_id=q["id"],
-                  delivery=delivery, instruction=instruction, sample_idx=sample_idx,
+                  delivery=delivery, instruction=label, sample_idx=sample_idx,
                   options=q["options"], option_order=order)
     rec = await client.call(messages=msgs, extra_fields=extra, **common)
     if not followup or rec.get("error"):
