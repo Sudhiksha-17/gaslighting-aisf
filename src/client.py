@@ -53,6 +53,11 @@ class AdaptiveLimiter:
             self.cond.notify_all()
 
     def on_429(self):
+        # One halving per burst: 429s that arrive within 5 s of the last halving belong to the same burst.
+        t = time.monotonic()
+        if t - getattr(self, "_last_cut", -1e9) < 5:
+            return
+        self._last_cut = t
         new = max(self.min, self.limit // 2)
         if new < self.limit:
             print(f"[limiter] HTTP 429: concurrency {self.limit} -> {new}", flush=True)

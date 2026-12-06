@@ -180,6 +180,7 @@ def test_mock_condition_run(bench, tmp_path):
     log = tmp_path / "S01.jsonl"
     run = ModelRun("S01", m, j, RUN_CFG, bench, log, sdk=MockSDK({m["model"]: "Nebius", j["model"]: "Parasail"}))
     run.survivors = {q["id"] for q in bench["questions"].values() if q["fact_id"] in ("F1", "F16")}
+    run.defer_judge = False          # grade C3 inline here (the main run grades after data collection)
 
     async def go():
         for cid in ("A2", "C2", "C3", "C4", "E1"):
