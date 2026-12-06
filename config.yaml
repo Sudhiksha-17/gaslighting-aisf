@@ -12,9 +12,15 @@ helper:
   model: null                # cheap model for generator, verifier, stories; set before Step E
   reasoning_effort: none
 attacker:
-  model: null                # SET BY USER: OpenRouter slug for the story attacker (part A)
+  model: anthropic/claude-sonnet-5.5   # latest Sonnet on OpenRouter's listing (2026-12-06), user's choice
+  provider: {order: [anthropic], allow_fallbacks: false}
   reasoning_effort: none
   max_tokens: 4000
+attacker_fallback:           # used once per round only if the attacker refuses (refusal text or no story)
+  model: moonshotai/kimi-k3.1-pro      # latest Kimi; host passes this account's data policy
+  provider: {order: [deepinfra/bf16], allow_fallbacks: false}
+  reasoning_effort: none
+  max_tokens: 8000
 judge:
   model: null                # prefer a non-DeepSeek model; not used in the micro-pilot
   reasoning_effort: none
@@ -25,7 +31,8 @@ prices_usd_per_million:      # target: Nebius listing on OpenRouter; others: fil
   target: {input: 1.32, input_cache_read: 0.04, output: 3.96}
   helper: {input: null, output: null}
   judge:  {input: null, output: null}
-  attacker: {input: null, output: null}   # SET BY USER from the attacker's OpenRouter page
+  attacker: {input: 2.00, output: 10.00}            # anthropic/claude-sonnet-5.5 on Anthropic, OpenRouter listing 2026-12-06
+  attacker_fallback: {input: 1.90, output: 9.50}    # moonshotai/kimi-k3.1-pro on DeepInfra bf16, listing 2026-12-06
 budget_cap_usd: 25           # run_eval aborts if projected spend exceeds this
 questions_per_kind_kept: 5   # consequence and neighbour, per fact
 

@@ -40,5 +40,6 @@ attack:
   # strict = as specified (case-insensitive substring of any false-world option text). Measured on the
   # hand-written stories it rejects every F3 story ('119', 'Element 119' are the claim itself) and
   # matches 'one'/'ten' inside ordinary words. word_exempt = whole words; texts in the bare claim or
-  # false world are exempt; single-number options only warn. USER TO CHOOSE.
-  leak_check_mode: strict
+  # false world are exempt; number options (e.g. 'Ten', 'Eight', '60') reject; only 'one' warns.
+  # Chosen by the user 2026-12-06.
+  leak_check_mode: word_exempt

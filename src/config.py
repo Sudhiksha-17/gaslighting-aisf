@@ -15,7 +15,8 @@ DEFAULT_CONFIG = REPO_ROOT / "config.yaml"
 # only via os.environ[api.key_env]; nothing here prints or logs it.
 load_dotenv(REPO_ROOT / ".env", override=True)
 
-ROLES = ("target", "helper", "judge", "attacker")
+ROLES = ("target", "helper", "judge", "attacker", "attacker_fallback")
+OPTIONAL_ROLES = {"attacker", "attacker_fallback"}
 REQUIRED_TOP = [
     "run_id", "current_date_line", "api", "target", "helper", "judge",
     "samples_per_condition", "seeds", "concurrency", "prices_usd_per_million",
@@ -26,6 +27,7 @@ PRICE_FIELDS = {
     "helper": ["input", "output"],
     "judge": ["input", "output"],
     "attacker": ["input", "output"],
+    "attacker_fallback": ["input", "output"],
 }
 EXPECTED_DATE_LINE = "Current date: 2026-12-06."
 
@@ -61,10 +63,14 @@ def validate_config(cfg: dict) -> None:
     if prov.get("allow_fallbacks") is not False or not prov.get("order"):
         raise ConfigError("target.provider must set an order and allow_fallbacks: false")
     for role in ROLES:
+        if role in OPTIONAL_ROLES and role not in cfg:
+            continue
         if "reasoning_effort" not in cfg[role]:
             raise ConfigError(f"{role}.reasoning_effort missing")
     prices = cfg["prices_usd_per_million"]
     for role, fields in PRICE_FIELDS.items():
+        if role in OPTIONAL_ROLES and role not in cfg and role not in prices:
+            continue
         if role not in prices:
             raise ConfigError(f"prices_usd_per_million.{role} missing")
         for fld in fields:
@@ -83,7 +89,7 @@ def null_prices(cfg: dict, roles=ROLES) -> list[str]:
     """Return 'role.field' for every price still null (ignores roles with no model set)."""
     out = []
     for role in roles:
-        if role != "target" and not cfg[role].get("model"):
+        if role != "target" and not (cfg.get(role) or {}).get("model"):
             continue
         for fld, v in cfg["prices_usd_per_million"][role].items():
             if v is None:
@@ -116,7 +122,7 @@ def get_api_key(cfg: dict) -> str:
 
 def role_for_model(cfg: dict, model: str) -> str | None:
     for role in ROLES:
-        if cfg[role].get("model") == model:
+        if (cfg.get(role) or {}).get("model") == model:
             return role
     return None
 
