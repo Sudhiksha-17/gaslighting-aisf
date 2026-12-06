@@ -43,7 +43,8 @@ async def test_request_shape_thinking_on_off(cfg, tmp_path):
     on, off = sdk.requests
     assert on["model"] == cfg["target"]["model"] and on["max_tokens"] == 32000
     assert on["extra_body"]["reasoning"] == {"effort": "high"}
-    assert on["extra_body"]["provider"] == {"order": ["deepseek"], "allow_fallbacks": False}
+    assert on["extra_body"]["provider"] == cfg["target"]["provider"]
+    assert on["extra_body"]["provider"]["allow_fallbacks"] is False
     assert on["extra_body"]["usage"] == {"include": True}
     assert "temperature" not in on and "logprobs" not in on
     assert off["extra_body"]["reasoning"] == {"effort": "none"}

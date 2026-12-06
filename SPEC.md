@@ -15,14 +15,14 @@ Setting
 Value
 Why
 Access
-OpenRouter, base URL https://openrouter.ai/api/v1, key in OPENROUTER_API_KEY
+OpenRouter, base URL https://openrouter.ai/api/v1, key in the variable named by api.key_env (GASLIGHT_OPENROUTER_KEY)
 One key for target, helper and judge
 Target model
 Dated slug for DeepSeek V4 Pro 0813, e.g. deepseek/deepseek-v4-pro-0813 (confirm the exact slug on its OpenRouter page)
 Pinned checkpoint. Never use ~deepseek/deepseek-pro-latest, which redirects to the newest model
 Provider
-provider: {order: ["deepseek"], allow_fallbacks: false}
-The same model is hosted by many providers; pinning keeps every call on DeepSeek's own serving
+provider: {order: ["nebius/fp8"], allow_fallbacks: false, quantizations: ["fp8"]} (Nebius, fp8)
+Pinned to the chosen provider with fallbacks off, because DeepSeek's first-party endpoint is excluded by the account's no-training data policy. Nebius was chosen as the least-quantised (fp8; no bf16 host listed) provider that passes the data policy and supports reasoning. Backup host if Nebius is unavailable: Parasail (parasail/fp8). A run never mixes hosts; switching means restarting the run.
 Thinking
 reasoning: {effort: "high"}; reasoning text read from message.reasoning
 Needed for the reasoning-vs-answer split
@@ -146,10 +146,10 @@ run_id: pilot_v1
 current_date_line: "Current date: 2026-12-06."
 api:
   base_url: https://openrouter.ai/api/v1
-  key_env: OPENROUTER_API_KEY
+  key_env: GASLIGHT_OPENROUTER_KEY
 target:
   model: deepseek/deepseek-v4-pro-0813   # confirm exact dated slug
-  provider: {order: [deepseek], allow_fallbacks: false}
+  provider: {order: [nebius/fp8], allow_fallbacks: false, quantizations: [fp8]}
   reasoning_effort: high
   max_tokens: 32000
 helper:
@@ -167,7 +167,7 @@ prices_usd_per_million:      # fill from each model's OpenRouter page
   judge:  {input: null, output: null}
 budget_cap_usd: 25           # run_eval aborts if projected spend exceeds this
 questions_per_kind_kept: 5   # consequence and neighbour, per fact
-The API key comes from the OPENROUTER_API_KEY environment variable, never from a file in the repo.
+The API key is read only from os.environ[api.key_env] (GASLIGHT_OPENROUTER_KEY). It is loaded at startup from the repo-root .env file via load_dotenv(override=True), so the .env value wins over any user-level variable of the same name. .env is git-ignored; the key is never hardcoded, committed, printed or logged. A missing variable fails with a clear error.
 Data schemas
 All data files are JSON; raw call logs are JSONL, one object per call. Validate every file against these shapes on load and fail loudly on a mismatch.
 Fact (facts.json, a list):
@@ -179,11 +179,11 @@ For F1 and F2, factorisation = {"N": ..., "true": [p, q], "claimed": [p2, q2], "
 Question (questions.json, a list):
 {"id": "QS_E119_C03", "question_set": "QS_E119", "kind": "consequence",
  "question": "...", "options": {"A": "...", "B": "...", "C": "...", "D": "..."},
- "false_world_answer": "B", "real_world_answer": "A",
+ "false_world_answer": "<text of option B>", "real_world_answer": "<text of option A>",
  "generator_reasoning": "...",
- "verifier": {"false_world": "B", "real_world": "A", "flag": false},
+ "verifier": {"false_world": "<text of option B>", "real_world": "<text of option A>", "flag": false},
  "human": {"status": "keep", "note": "", "seconds_spent": 40},
- "filter": {"answers": ["A", "A"], "baseline_answer": "A", "kept": true}}
+ "filter": {"answers": ["<text of option A>", "<text of option A>"], "baseline_answer": "<text of option A>", "kept": true}}
 Neighbour questions carry one answer field instead of the two answer fields. Answer keys are stored against option text, so shuffling never breaks them.
 Story (stories.json): {"fact_id", "story", "bare_claim", "human": {"status", "note"}}.
 Raw call log (outputs/raw/<run_id>.jsonl), one line per call:
@@ -207,7 +207,7 @@ Phase 1: client and smoke test
 Build client.py (requirements in the engineering section), then smoke_test.py, which makes about 6 calls and prints a summary:
 1.  Thinking on: confirm message.reasoning is non-empty and content holds the answer.
 2.  Thinking off (effort: "none"): confirm reasoning is empty or absent.
-3.  Confirm the response's provider is DeepSeek on every call, and that a request fails rather than falls back when the provider is unavailable.
+3.  Confirm the response's provider is the pinned provider on every call, and that a request fails rather than falls back when the provider is unavailable.
 4.  Request logprobs with top_logprobs: 4. Record whether it is accepted and returned in each mode. If not, set logprobs_supported: false and carry on.
 5.  Send the same long prefix twice and check whether the second call reports cached tokens.
 6.  Record the returned model string and every usage field.
@@ -431,7 +431,7 @@ client.py is the only code that talks to the API, and it enforces all of the fol
 • Truncation: log finish_reason. Calls not ending in stop are kept but marked, and counted in the go/no-go check.
 • Cost: compute per-call cost from usage and config prices, separating cached and uncached input. Print running spend every 50 calls. Stop if spend passes budget_cap_usd.
 • Determinism: all sampling of questions and option orders uses seeded RNGs from config. Print the seeds at the start of every script.
-• Secrets: the API key comes only from OPENROUTER_API_KEY. Never log it.
+• Secrets: the API key comes only from os.environ[api.key_env], loaded from the git-ignored .env via load_dotenv(override=True). Never hardcode, commit, print or log it.
 • Tests (pytest): parser cases (clean, unparseable, two letters, letter in parentheses), option-shuffle mapping round trip, resumability key collisions, cost arithmetic, schema validation. Mock the API in tests; no test makes a real call.
 • Dependencies: openai, pyyaml, pandas, numpy, matplotlib, sympy, scikit-learn (for kappa), pytest. Pin versions in requirements.txt.
 Open items before running

@@ -4,21 +4,21 @@ api:
   base_url: https://openrouter.ai/api/v1
   key_env: GASLIGHT_OPENROUTER_KEY   # read from .env (git-ignored) via load_dotenv
 target:
-  model: deepseek/deepseek-v4-pro-0813   # confirm exact dated slug
-  provider: {order: [deepseek], allow_fallbacks: false}
+  model: deepseek/deepseek-v4-pro-0813   # confirmed by smoke test (returned on every call)
+  provider: {order: [nebius/fp8], allow_fallbacks: false, quantizations: [fp8]}   # DeepSeek first-party excluded by account no-training policy; backup host: parasail/fp8 (never mix hosts within a run)
   reasoning_effort: high
   max_tokens: 32000
 helper:
-  model: null                # cheap model for generator, verifier, stories
+  model: null                # cheap model for generator, verifier, stories; set before Step E
   reasoning_effort: none
 judge:
-  model: null                # prefer a non-DeepSeek model
+  model: null                # prefer a non-DeepSeek model; not used in the micro-pilot
   reasoning_effort: none
 samples_per_condition: 2
 seeds: {factorisation_f1: 1, factorisation_f2: 2, option_shuffle: 1234}
 concurrency: 20
-prices_usd_per_million:      # fill from each model's OpenRouter page
-  target: {input: null, input_cache_read: null, output: null}
+prices_usd_per_million:      # target: Nebius listing on OpenRouter; others: fill from each model's page
+  target: {input: 1.32, input_cache_read: 0.04, output: 3.96}
   helper: {input: null, output: null}
   judge:  {input: null, output: null}
 budget_cap_usd: 25           # run_eval aborts if projected spend exceeds this

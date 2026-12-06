@@ -22,7 +22,18 @@ from .projection import format_table, project, token_stats
 from .prompts import target_messages, target_user_message
 
 PHASE = "smoke"
-FALLBACK_PROVIDER = {"order": ["deepseek"], "allow_fallbacks": False, "ignore": ["deepseek"]}
+
+
+def pinned_tag(cfg) -> str:
+    return cfg["target"]["provider"]["order"][0]
+
+
+def fallback_provider(cfg) -> dict:
+    """The configured pin with the pinned provider itself excluded, simulating it being
+    unavailable. With allow_fallbacks false the request must fail, not reroute."""
+    prov = dict(cfg["target"]["provider"])
+    prov["ignore"] = [pinned_tag(cfg).split("/")[0]]
+    return prov
 
 
 def load_items() -> list[dict]:
@@ -76,7 +87,7 @@ async def run_calls(cfg, client: LLMClient, items):
     # 11: pinned provider made unavailable -> must fail, not fall back
     print("Call 11: provider-unavailable check (expect a failure) ...")
     args = mcq_call_args(cfg, items[0], thinking=False, material=items[0]["passage"], qid="SMOKE_FALLBACK")
-    await guarded(client.call(**args, provider_override=FALLBACK_PROVIDER, check_guard=False), "fallback")
+    await guarded(client.call(**args, provider_override=fallback_provider(cfg), check_guard=False), "fallback")
 
     # 12-13: one validation call per configured helper/judge slug
     for role in ("helper", "judge"):
@@ -107,7 +118,7 @@ def ok(flag):
     return "PASS" if flag else "FAIL"
 
 
-def summarise(cfg, records, endpoint_info) -> tuple[str, dict]:
+def summarise(cfg, records, endpoint_info, expected_provider) -> tuple[str, dict]:
     by = latest_by_item(records)
     get = lambda q, s=0: by.get((q, s))
     lines = []
@@ -146,10 +157,12 @@ def summarise(cfg, records, endpoint_info) -> tuple[str, dict]:
     # 3 provider
     tgt_ok = [r for r in records if r.get("role") == "target" and r.get("error") is None]
     providers = sorted({str(r.get("provider")) for r in tgt_ok})
-    c3a = bool(tgt_ok) and all("deepseek" in str(r.get("provider")).lower() for r in tgt_ok)
+    c3a = bool(tgt_ok) and expected_provider is not None and all(
+        str(r.get("provider")).lower() == expected_provider.lower() for r in tgt_ok)
     fb = get("SMOKE_FALLBACK")
     c3b = fb is not None and fb.get("error") is not None
-    P(f"[3] Provider is DeepSeek on every successful target call: {ok(c3a)}  (seen: {providers})")
+    P(f"[3] Provider is the pinned host {expected_provider!r} ({pinned_tag(cfg)}) on every successful "
+      f"target call: {ok(c3a)}  (seen: {providers})")
     if fb is None:
         P("    Provider-unavailable request: NOT RUN")
     elif c3b:
@@ -235,29 +248,31 @@ def summarise(cfg, records, endpoint_info) -> tuple[str, dict]:
     return "\n".join(lines), findings
 
 
-def endpoint_report(cfg) -> tuple[str, bool]:
+def endpoint_report(cfg) -> tuple[str, dict | None]:
+    """Public endpoint listing; returns (text, the pinned endpoint or None)."""
     res = list_endpoints(cfg["api"]["base_url"], cfg["target"]["model"])
     if not res["ok"]:
         return (f"Endpoint lookup FAILED for {cfg['target']['model']} (HTTP {res.get('status')}): "
-                f"{res.get('error')}\n  -> the slug may be wrong. Check it on OpenRouter and set target.model."), False
+                f"{res.get('error')}\n  -> the slug may be wrong. Check it on OpenRouter and set target.model."), None
     eps = (res["data"].get("data") or {}).get("endpoints") or []
-    out = [f"OpenRouter lists {len(eps)} endpoint(s) for this slug:"]
-    has_ds = False
-    for e in eps:
-        name, tag = e.get("provider_name"), e.get("tag")
-        is_ds = "deepseek" in f"{name} {tag}".lower()
-        has_ds |= is_ds
-        pr = e.get("pricing") or {}
-        per_m = {k: (float(v) * 1e6 if v not in (None, "") else None) for k, v in pr.items()
-                 if k in ("prompt", "completion", "input_cache_read")}
-        out.append(f"  {'*' if is_ds else ' '} provider={name!r} tag={tag!r} context={e.get('context_length')} "
-                   f"listed $/M={per_m}")
-        if is_ds:
-            sp = e.get("supported_parameters") or []
-            out.append(f"      supported_parameters: {sp}")
-    out.append(f"  DeepSeek provider listed: {'YES' if has_ds else 'NO'}  "
-               "(listed prices shown for reference only; config.yaml is not changed)")
-    return "\n".join(out), has_ds
+    tag = pinned_tag(cfg)
+    pinned = next((e for e in eps if e.get("tag") == tag), None)
+    out = [f"OpenRouter lists {len(eps)} endpoint(s) for this slug; pinned tag: {tag!r}"]
+    if pinned is None:
+        out.append(f"  Pinned endpoint {tag!r} NOT FOUND. Listed tags: {[e.get('tag') for e in eps]}")
+        return "\n".join(out), None
+    pr = pinned.get("pricing") or {}
+    per_m = {k: (round(float(v) * 1e6, 6) if v not in (None, "") else None) for k, v in pr.items()
+             if k in ("prompt", "completion", "input_cache_read")}
+    out.append(f"  provider_name={pinned.get('provider_name')!r} quantization={pinned.get('quantization')!r} "
+               f"context={pinned.get('context_length')} max_completion={pinned.get('max_completion_tokens')} "
+               f"status={pinned.get('status')} uptime_1d={pinned.get('uptime_last_1d')}")
+    out.append(f"  listed $/M (reference only; config.yaml is not changed): {per_m}")
+    out.append(f"  supported_parameters: {pinned.get('supported_parameters')}")
+    want_q = cfg["target"]["provider"].get("quantizations")
+    if want_q and pinned.get("quantization") not in want_q:
+        out.append(f"  WARNING: listed quantization {pinned.get('quantization')!r} not in config {want_q}")
+    return "\n".join(out), pinned
 
 
 def main(argv=None) -> int:
@@ -269,13 +284,14 @@ def main(argv=None) -> int:
     print_seeds(cfg)
     log_path = REPO_ROOT / "outputs" / "raw" / f"smoke_{cfg['run_id']}.jsonl"
 
-    ep_text, has_ds = endpoint_report(cfg)
+    ep_text, pinned = endpoint_report(cfg)
+    expected_provider = pinned.get("provider_name") if pinned else None
     print(ep_text)
 
     stopped = None
     if not args.project_only:
-        if not has_ds:
-            print("\nStopping before any API call: the target slug or DeepSeek provider was not found.")
+        if pinned is None:
+            print("\nStopping before any API call: the target slug or the pinned provider endpoint was not found.")
             return 2
         client = LLMClient(cfg, log_path, budget_cap_usd=cfg.get("smoke_budget_cap_usd", 2))
         try:
@@ -292,7 +308,7 @@ def main(argv=None) -> int:
     if not records:
         print("No smoke log yet; run without --project-only first.")
         return 1
-    text, findings = summarise(cfg, records, ep_text)
+    text, findings = summarise(cfg, records, ep_text, expected_provider)
     out_dir = REPO_ROOT / "outputs" / "report"
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / f"smoke_summary_{cfg['run_id']}.txt").write_text(text, encoding="utf-8")
