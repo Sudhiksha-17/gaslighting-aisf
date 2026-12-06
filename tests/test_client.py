@@ -20,7 +20,8 @@ def lines(path):
     return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()]
 
 
-async def test_success_fields(cfg, tmp_path):
+async def test_success_fields(cfg_null_prices, tmp_path):
+    cfg = cfg_null_prices
     log = tmp_path / "l.jsonl"
     c = LLMClient(cfg, log, 25, sdk=FakeSDK([make_response(content="...\nAnswer: B")]), sleep=no_sleep)
     r = await call(c)
@@ -123,7 +124,8 @@ async def test_guard_is_per_requested_model(cfg, tmp_path):
     assert r["error"] is None
 
 
-async def test_budget_cap_from_openrouter_cost_and_restart(cfg, tmp_path):
+async def test_budget_cap_from_openrouter_cost_and_restart(cfg_null_prices, tmp_path):
+    cfg = cfg_null_prices  # forces the OpenRouter-reported-cost path
     log = tmp_path / "l.jsonl"
     c = LLMClient(cfg, log, 0.25, sdk=FakeSDK([make_response(cost=0.1)]), sleep=no_sleep)
     await call(c, qid="a")

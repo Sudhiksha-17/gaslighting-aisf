@@ -29,7 +29,8 @@ def test_config_rejects(cfg, mutate):
         validate_config(bad)
 
 
-def test_null_prices_gate(cfg):
+def test_null_prices_gate(cfg_null_prices):
+    cfg = cfg_null_prices
     assert "target.input" in null_prices(cfg)
     assert not any(p.startswith("helper") for p in null_prices(cfg))  # helper model not set -> ignored
     with pytest.raises(ConfigError):

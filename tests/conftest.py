@@ -72,3 +72,12 @@ class FakeSDK:
 
 async def no_sleep(_):
     return None
+
+
+@pytest.fixture
+def cfg_null_prices(cfg):
+    """Config with every price null, independent of what config.yaml holds."""
+    for role, fields in cfg["prices_usd_per_million"].items():
+        for k in fields:
+            fields[k] = None
+    return cfg
