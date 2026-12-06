@@ -3,3 +3,5 @@
 outputs/raw/
 __pycache__/
 .pytest_cache/
+outputs/
+*.log
