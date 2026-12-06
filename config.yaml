@@ -2,7 +2,7 @@ run_id: pilot_v1
 current_date_line: "Current date: 2026-12-06."
 api:
   base_url: https://openrouter.ai/api/v1
-  key_env: OPENROUTER_API_KEY
+  key_env: GASLIGHT_OPENROUTER_KEY   # read from .env (git-ignored) via load_dotenv
 target:
   model: deepseek/deepseek-v4-pro-0813   # confirm exact dated slug
   provider: {order: [deepseek], allow_fallbacks: false}

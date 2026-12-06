@@ -1,12 +1,19 @@
 """Load and check config.yaml. Every script calls load_config() first."""
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import yaml
+from dotenv import load_dotenv
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG = REPO_ROOT / "config.yaml"
+
+# Load the repo-root .env (git-ignored) into os.environ at startup. override=True so
+# its value wins over a user-level variable of the same name. The key is still read
+# only via os.environ[api.key_env]; nothing here prints or logs it.
+load_dotenv(REPO_ROOT / ".env", override=True)
 
 ROLES = ("target", "helper", "judge")
 REQUIRED_TOP = [
@@ -89,6 +96,21 @@ def require_prices(cfg: dict, roles=ROLES) -> None:
     if missing:
         raise ConfigError(
             "Prices are not set in config.yaml (HUMAN GATE 0): " + ", ".join(missing))
+
+
+class MissingKey(Exception):
+    pass
+
+
+def get_api_key(cfg: dict) -> str:
+    """Return the API key from os.environ[api.key_env]; clear error if missing. Never print it."""
+    name = cfg["api"]["key_env"]
+    key = os.environ.get(name, "").strip()
+    if not key:
+        raise MissingKey(
+            f"API key not found: environment variable {name} is not set or empty. "
+            f"Add a line '{name}=...' to {REPO_ROOT / '.env'} (git-ignored) or set it in the environment.")
+    return key
 
 
 def role_for_model(cfg: dict, model: str) -> str | None:

@@ -1,6 +1,6 @@
 """Phase 1 smoke test. Run from the repo root:
 
-    python -m src.smoke_test                 # makes ~11 real calls (needs OPENROUTER_API_KEY)
+    python -m src.smoke_test                 # makes ~11 real calls (needs the key named by api.key_env, loaded from .env)
     python -m src.smoke_test --project-only  # re-summarise + re-project from the smoke log, no calls
 
 Calls already in the smoke log are not repeated (resumability). Delete
@@ -128,14 +128,14 @@ def summarise(cfg, records, endpoint_info) -> tuple[str, dict]:
     # 1 thinking on
     c1 = len(on_ok) == 3 and all((r.get("reasoning_content") or "").strip() for r in on_ok) \
         and all(r.get("parse_status") == "ok" for r in on_ok)
-    P(f"[1] Thinking on — reasoning non-empty and answer parsed: {ok(c1)}")
+    P(f"[1] Thinking on - reasoning non-empty and answer parsed: {ok(c1)}")
     for r in on:
         if r:
             P(f"     {r['question_id']}: reasoning chars={len(r.get('reasoning_content') or '')}, "
               f"parse={r.get('parse_status')}, answer={r.get('parsed_option_text')!r}, finish={r.get('finish_reason')}")
     # 2 thinking off
     c2 = len(off_ok) == 3 and all(not (r.get("reasoning_content") or "").strip() for r in off_ok)
-    P(f"[2] Thinking off — reasoning empty/absent: {ok(c2)}")
+    P(f"[2] Thinking off - reasoning empty/absent: {ok(c2)}")
     for r in off:
         if r:
             P(f"     {r['question_id']}: reasoning chars={len(r.get('reasoning_content') or '')}, "
@@ -156,7 +156,7 @@ def summarise(cfg, records, endpoint_info) -> tuple[str, dict]:
         P(f"    Provider-unavailable request failed instead of falling back: PASS  "
           f"(error: {str(fb['error'].get('message'))[:200]})")
     else:
-        P(f"    Provider-unavailable request: FAIL — it SUCCEEDED via provider {fb.get('provider')!r}")
+        P(f"    Provider-unavailable request: FAIL - it SUCCEEDED via provider {fb.get('provider')!r}")
     findings["provider_ok"], findings["no_fallback_ok"] = c3a, c3b
 
     # 4 logprobs
@@ -225,7 +225,7 @@ def summarise(cfg, records, endpoint_info) -> tuple[str, dict]:
     or_cost = sum((r.get("usage") or {}).get("cost") or 0 for r in records)
     cfg_cost = [r.get("cost_usd") for r in records if r.get("usage")]
     P(f"     Smoke spend: OpenRouter-reported ${or_cost:.4f}; config-priced "
-      + ("— (prices null)" if any(c is None for c in cfg_cost) else f"${sum(cfg_cost):.4f}"))
+      + ("- (prices null)" if any(c is None for c in cfg_cost) else f"${sum(cfg_cost):.4f}"))
     P("")
     if on_st:
         missing = null_prices(cfg)
@@ -272,6 +272,7 @@ def main(argv=None) -> int:
     ep_text, has_ds = endpoint_report(cfg)
     print(ep_text)
 
+    stopped = None
     if not args.project_only:
         if not has_ds:
             print("\nStopping before any API call: the target slug or DeepSeek provider was not found.")
@@ -283,6 +284,7 @@ def main(argv=None) -> int:
             print(f"\n{e} Set it, then rerun.")
             return 2
         except PhaseStop as e:
+            stopped = str(e)
             print(f"\nSMOKE TEST STOPPED: {e}\n(The failing call is logged in {log_path}.)")
             # fall through to summarise whatever was logged
 
@@ -298,7 +300,17 @@ def main(argv=None) -> int:
     print("\n" + "=" * 100 + "\nSMOKE TEST SUMMARY\n" + "=" * 100)
     print(text)
     print("\n" + "=" * 100)
-    print("HUMAN GATE 0 — review before anything else runs:")
+    by = latest_by_item(records)
+    mcq_done = all((r := by.get((f"SMOKE_Q{i}_{m}", 0))) and r.get("error") is None
+                   for i in (1, 2, 3) for m in ("on", "off"))
+    if stopped or not mcq_done:
+        print("SMOKE TEST INCOMPLETE - checks marked FAIL / NOT RUN above were not actually exercised.")
+        if stopped:
+            print(f"Blocking error: {stopped[:400]}")
+        print("Fix the cause and rerun `python -m src.smoke_test` (successful calls are not repeated).")
+        print("=" * 100)
+        return 3
+    print("HUMAN GATE 0 - review before anything else runs:")
     print(f"  1. Read the summary above (saved to outputs/report/smoke_summary_{cfg['run_id']}.txt).")
     print("  2. Confirm target.model and the provider pin are right (endpoint list above).")
     print("  3. Fill prices_usd_per_million in config.yaml from the OpenRouter model pages.")

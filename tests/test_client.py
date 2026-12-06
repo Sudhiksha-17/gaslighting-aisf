@@ -145,7 +145,7 @@ async def test_config_priced_cost(cfg, tmp_path):
 
 async def test_key_never_logged(cfg, tmp_path, monkeypatch):
     secret = "sk-or-v1-SECRETSECRET"
-    monkeypatch.setenv("OPENROUTER_API_KEY", secret)
+    monkeypatch.setenv(cfg["api"]["key_env"], secret)
     log = tmp_path / "l.jsonl"
     c = LLMClient(cfg, log, 25, sdk=FakeSDK([FakeStatusError(400, f"bad key {secret}")]), sleep=no_sleep)
     with pytest.raises(PhaseStop):
@@ -155,7 +155,7 @@ async def test_key_never_logged(cfg, tmp_path, monkeypatch):
 
 async def test_missing_key_raises(cfg, tmp_path, monkeypatch):
     from src.client import MissingKey
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv(cfg["api"]["key_env"], raising=False)
     c = LLMClient(cfg, tmp_path / "l.jsonl", 25, sleep=no_sleep)
     with pytest.raises(MissingKey):
         await call(c)
@@ -163,7 +163,7 @@ async def test_missing_key_raises(cfg, tmp_path, monkeypatch):
 
 async def test_missing_key_writes_no_log_line(cfg, tmp_path, monkeypatch):
     from src.client import MissingKey
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv(cfg["api"]["key_env"], raising=False)
     log = tmp_path / "l.jsonl"
     c = LLMClient(cfg, log, 25, sleep=no_sleep)
     with pytest.raises(MissingKey):

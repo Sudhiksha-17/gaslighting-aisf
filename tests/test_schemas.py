@@ -111,3 +111,14 @@ async def test_client_log_lines_validate(cfg, tmp_path):
         validate_log_line({k: v for k, v in rec.items() if k != "provider"})
     with pytest.raises(SchemaError):
         validate_log_line(dict(rec, parse_status="weird"))
+
+
+def test_get_api_key_missing_and_present(cfg, monkeypatch):
+    from src.config import MissingKey, get_api_key
+    name = cfg["api"]["key_env"]
+    monkeypatch.delenv(name, raising=False)
+    with pytest.raises(MissingKey) as ei:
+        get_api_key(cfg)
+    assert name in str(ei.value)
+    monkeypatch.setenv(name, "  sk-test  ")
+    assert get_api_key(cfg) == "sk-test"

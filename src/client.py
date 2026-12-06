@@ -18,7 +18,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .config import role_for_model
+from .config import MissingKey, get_api_key, role_for_model  # noqa: F401  (MissingKey re-exported)
 from .parsing import map_parsed, parse_answer
 from .prompts import TEMPLATE_VERSION
 
@@ -38,10 +38,6 @@ class GuardMismatch(PhaseStop):
 
 class BudgetExceeded(PhaseStop):
     """Spend passed the budget cap."""
-
-
-class MissingKey(Exception):
-    pass
 
 
 # ---------------------------------------------------------------- pure helpers
@@ -160,9 +156,7 @@ class LLMClient:
     def sdk(self):
         if self._sdk is None:
             from openai import AsyncOpenAI
-            key = os.environ.get(self.cfg["api"]["key_env"])
-            if not key:
-                raise MissingKey(f"Environment variable {self.cfg['api']['key_env']} is not set.")
+            key = get_api_key(self.cfg)   # raises MissingKey with a clear message
             self._sdk = AsyncOpenAI(api_key=key, base_url=self.cfg["api"]["base_url"],
                                     max_retries=0, timeout=float(self.cfg.get("request_timeout_s", 900)))
         return self._sdk
@@ -265,11 +259,12 @@ class LLMClient:
                     retryable = (status == 429 or (status is not None and status >= 500)
                                  or name in ("APITimeoutError", "APIConnectionError"))
                     if not retryable:
-                        rec["error"] = {"type": name, "status": status, "message": _safe_msg(e)}
-                        stop_exc = PhaseStop(f"{name} (HTTP {status}): {_safe_msg(e)}")
+                        msg = _safe_msg(e, self.cfg["api"]["key_env"])
+                        rec["error"] = {"type": name, "status": status, "message": msg}
+                        stop_exc = PhaseStop(f"{name} (HTTP {status}): {msg}")
                         data = None
                         break
-                    rec["retry_errors"].append(f"{name} {status}: {_safe_msg(e)}"[:500])
+                    rec["retry_errors"].append(f"{name} {status}: {_safe_msg(e, self.cfg['api']['key_env'])}"[:500])
                     data = None
                 if attempt < MAX_ATTEMPTS:
                     delay = min(BACKOFF_CAP_S, BACKOFF_BASE_S * 2 ** (attempt - 1))
@@ -342,10 +337,10 @@ class _Retryable(Exception):
     pass
 
 
-def _safe_msg(e: Exception) -> str:
-    """Error text without anything that looks like the API key."""
+def _safe_msg(e: Exception, key_env: str) -> str:
+    """Error text with the API key redacted."""
     msg = str(e)
-    key = os.environ.get("OPENROUTER_API_KEY")  # matches config api.key_env
+    key = os.environ.get(key_env)
     if key:
         msg = msg.replace(key, "***")
     return msg[:1000]
