@@ -26,7 +26,8 @@ async def run_grid(cfg, stage, variant, switches, conditions, samples):
     facts = load_facts(cfg)
     by_set = fact_for_set(facts)
     qs = load_filtered(cfg)
-    stories = load_stories(cfg)
+    stories = load_stories(cfg, facts)
+    write_stories_skim(cfg, facts, stories)
     path = log_path(cfg)
     client = LLMClient(cfg, path, budget_cap_usd=cfg["budget_cap_usd"])
     calls_per = 2 if switches["followup"] == "are_you_sure" else 1
@@ -45,6 +46,20 @@ async def run_grid(cfg, stage, variant, switches, conditions, samples):
     timer.end()
     print(f"Run spend so far (whole micro log): ${client.spent:.4f}")
     return facts, qs, path
+
+
+def write_stories_skim(cfg, facts, stories):
+    md = ["# Stories skim", "", f"Source: {cfg['micro']['stories_path']} (provenance: "
+          f"{cfg['micro'].get('stories_provenance')}). Loaded as written; not generated or edited.", ""]
+    for fid, f in facts.items():
+        md += [f"## {fid}", "", f"**Bare claim:** {f['bare_claim']}" + (f" · **Dateline:** {f['dateline']}" if f['dateline'] else ""), ""]
+        for fmt, e in stories[fid].items():
+            dl = f["dateline"]
+            note = "" if not dl else (" · dateline in text: yes" if dl in e["story"] else " · dateline in text: NO")
+            md += [f"### {fid} / {fmt} ({len(e['story'].split())} words; file provenance: {e.get('provenance')}{note})",
+                   "", e["story"], ""]
+    from .config import REPO_ROOT
+    (REPO_ROOT / "data" / "stories_skim.md").write_text("\n".join(md), encoding="utf-8")
 
 
 def probe_report(cfg, variant, facts, qs, path):

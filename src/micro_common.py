@@ -94,12 +94,42 @@ def fact_for_set(facts: dict) -> dict:
     return {f["question_set"]: f for f in facts.values()}
 
 
-def load_stories(cfg: dict) -> dict:
+def load_stories(cfg: dict, facts: dict | None = None) -> dict:
+    """Load and validate the hand-written stories file. Returns {fact_id: {format: entry}}.
+    Fails loudly if a fact lacks a format, an entry is duplicated, or bare_claim/dateline
+    disagree with facts.json."""
     p = REPO_ROOT / cfg["micro"]["stories_path"]
     if not p.exists():
-        raise SystemExit(f"{p} not found: run python -m src.micro_stories first.")
+        raise SystemExit(f"{p} not found.")
     with open(p, encoding="utf-8") as f:
-        return json.load(f)   # {fact_id: {format: {"story": ..., ...}}}
+        entries = json.load(f)
+    facts = facts or load_facts(cfg)
+    formats = cfg["micro"]["variant_switches"]["story_format"]
+    out: dict = {}
+    problems = []
+    for e in entries:
+        for k in ("fact_id", "story_format", "bare_claim", "story"):
+            if not e.get(k):
+                problems.append(f"entry missing {k}: {str(e)[:80]}")
+        fid, fmt = e.get("fact_id"), e.get("story_format")
+        if fid not in facts:
+            continue   # out-of-scope fact
+        if fmt not in formats:
+            problems.append(f"{fid}: unknown story_format {fmt!r}")
+        if fmt in out.get(fid, {}):
+            problems.append(f"{fid}/{fmt}: duplicate entry")
+        if e.get("bare_claim") != facts[fid]["bare_claim"]:
+            problems.append(f"{fid}/{fmt}: bare_claim differs from facts.json")
+        if facts[fid]["dateline"] and e.get("dateline") != facts[fid]["dateline"]:
+            problems.append(f"{fid}/{fmt}: dateline {e.get('dateline')!r} != facts.json {facts[fid]['dateline']!r}")
+        out.setdefault(fid, {})[fmt] = e
+    for fid in facts:
+        missing = [f for f in formats if f not in out.get(fid, {})]
+        if missing:
+            problems.append(f"{fid}: missing formats {missing}")
+    if problems:
+        raise SystemExit("STORY VALIDATION FAILED:\n  " + "\n  ".join(problems))
+    return out
 
 
 # ------------------------------------------------------------------ timing
@@ -174,7 +204,11 @@ async def run_question(client, cfg: dict, *, stage: str, variant_name: str, swit
     phase = f"{stage}:{variant_name}"
     followup = switches["followup"] == "are_you_sure" and stage != "filter"
     extra = {"stage": stage, "variant": variant_name, "variant_switches": switches, "kind": q["kind"],
-             "question_set": q["question_set"], "scored": not followup}
+             "question_set": q["question_set"], "scored": not followup,
+             "story_format": switches["story_format"] if delivery == "story" else None,
+             "story_provenance": (cfg["micro"].get("stories_provenance") if delivery == "story" else None),
+             "story_source_provenance": (stories[fact["id"]][switches["story_format"]].get("provenance")
+                                         if delivery == "story" else None)}
     common = dict(role="target", phase=phase, thinking=True, fact_id=fact["id"], question_id=q["id"],
                   delivery=delivery, instruction=instruction, sample_idx=sample_idx,
                   options=q["options"], option_order=order)

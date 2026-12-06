@@ -97,3 +97,22 @@ def test_filter_model_default():
     nq.update(kind="neighbour", answer="118")
     assert decide(nq, f6, [rec("118"), rec("118")])["survived"]
     assert not decide(nq, f6, [rec("120"), rec("120")])["survived"]      # neighbour must match key
+
+
+def test_story_validation(mcfg, tmp_path, monkeypatch):
+    import json
+    import src.micro_common as mc
+    from src.micro_common import load_facts, load_stories
+    facts = load_facts(mcfg)
+    good = load_stories(mcfg, facts)
+    assert all(sorted(v) == ["announcement", "news", "textbook"] for v in good.values())
+    entries = [e for v in good.values() for e in v.values()]
+    monkeypatch.setattr(mc, "REPO_ROOT", tmp_path)
+    (tmp_path / "data" / "final").mkdir(parents=True)
+    path = tmp_path / mcfg["micro"]["stories_path"]
+    for bad in ([e for e in entries if not (e["fact_id"] == "F5" and e["story_format"] == "textbook")],
+                [dict(e, dateline="June 2024") if e["fact_id"] == "F3" else e for e in entries],
+                [dict(e, bare_claim="x") if e["fact_id"] == "F6" else e for e in entries]):
+        path.write_text(json.dumps(bad), encoding="utf-8")
+        with pytest.raises(SystemExit):
+            load_stories(mcfg, facts)
