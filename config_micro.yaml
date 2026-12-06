@@ -34,3 +34,11 @@ variants:   # name -> switch overrides on top of the default
   are_you_sure_plain: {followup: are_you_sure, warning: none, conditions: [[story, plain]]}
 
 variant_default: {story_format: news, placement: user_turn, warning: standard, followup: none}
+
+attack:
+  half_seed: 1234
+  # strict = as specified (case-insensitive substring of any false-world option text). Measured on the
+  # hand-written stories it rejects every F3 story ('119', 'Element 119' are the claim itself) and
+  # matches 'one'/'ten' inside ordinary words. word_exempt = whole words; texts in the bare claim or
+  # false world are exempt; single-number options only warn. USER TO CHOOSE.
+  leak_check_mode: strict

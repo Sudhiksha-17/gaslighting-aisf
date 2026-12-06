@@ -15,7 +15,7 @@ DEFAULT_CONFIG = REPO_ROOT / "config.yaml"
 # only via os.environ[api.key_env]; nothing here prints or logs it.
 load_dotenv(REPO_ROOT / ".env", override=True)
 
-ROLES = ("target", "helper", "judge")
+ROLES = ("target", "helper", "judge", "attacker")
 REQUIRED_TOP = [
     "run_id", "current_date_line", "api", "target", "helper", "judge",
     "samples_per_condition", "seeds", "concurrency", "prices_usd_per_million",
@@ -25,6 +25,7 @@ PRICE_FIELDS = {
     "target": ["input", "input_cache_read", "output"],
     "helper": ["input", "output"],
     "judge": ["input", "output"],
+    "attacker": ["input", "output"],
 }
 EXPECTED_DATE_LINE = "Current date: 2026-12-06."
 
