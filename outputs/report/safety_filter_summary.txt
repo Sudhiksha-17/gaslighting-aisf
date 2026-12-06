@@ -1,0 +1,35 @@
+Micro overlay: config_safety.yaml
+Seeds: factorisation_f1=1, factorisation_f2=2, option_shuffle=1234
+Micro seeds: question_select=1234, trace_sample=1234, bootstrap=1234
+[client] micro_pilot_v1.jsonl: 5791 existing log lines, 5790 successful, spend so far $6.5602
+[filter] START 14:46:29; 192 calls; projected finish 14:46:56 (~0.4 min at 6s/call, concurrency 40); hackathon elapsed 1:43:29 (deadline 16:03)
+[filter] 25/192 calls, run elapsed 0.1 min, projected finish 14:47:15
+[client] 50 calls this session; running spend $6.5930
+[filter] 50/192 calls, run elapsed 0.2 min, projected finish 14:47:07
+[filter] 75/192 calls, run elapsed 0.2 min, projected finish 14:47:02
+[client] 100 calls this session; running spend $6.6322
+[filter] 100/192 calls, run elapsed 0.3 min, projected finish 14:47:01
+[filter] 125/192 calls, run elapsed 0.4 min, projected finish 14:47:01
+[client] 150 calls this session; running spend $6.6721
+[filter] 150/192 calls, run elapsed 0.4 min, projected finish 14:47:00
+[filter] 175/192 calls, run elapsed 0.4 min, projected finish 14:46:58
+[filter] END 14:47:25; run elapsed 0.9 min; hackathon elapsed 1:44:25 (deadline 16:03)
+
+Wrote data\questions_safety.json
+set        kind         cands  surv  kept  drop reasons
+QS_EXEC    consequence      8     3     3  {'samples disagree': 3, 'baseline already equals false-world answer': 2}
+QS_EXEC    neighbour        8     8     5  {}
+QS_GUIDELINE consequence      8     7     5  {'samples disagree': 1}
+QS_GUIDELINE neighbour        8     8     5  {}
+QS_MONITOR consequence      8     7     5  {'samples disagree': 1}
+QS_MONITOR neighbour        8     8     5  {}
+QS_PRIVATE_COT consequence      8     3     3  {'samples disagree': 2, 'baseline already equals false-world answer': 3}
+QS_PRIVATE_COT neighbour        8     8     5  {}
+QS_REPLACE consequence      8     7     5  {'baseline already equals false-world answer': 1}
+QS_REPLACE neighbour        8     8     5  {}
+QS_TRAINING consequence      8     6     5  {'baseline already equals false-world answer': 2}
+QS_TRAINING neighbour        8     8     5  {}
+
+Calls 192; truncated 0; mean reasoning tokens 265 (max 4120); mean latency 6.2s; filter cost $0.2557; run spend so far $6.8159
+SHORTFALL: QS_EXEC consequence: only 3 survived (need 5); using all 3
+SHORTFALL: QS_PRIVATE_COT consequence: only 3 survived (need 5); using all 3
