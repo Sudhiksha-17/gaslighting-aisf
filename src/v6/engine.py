@@ -27,6 +27,7 @@ def client_cfg(run_cfg: dict, shard: str, m: dict, judge: dict) -> dict:
     return {
         "run_id": f"{run_cfg['run_name']}_{shard}",
         "api": run_cfg["api"], "concurrency": run_cfg["concurrency_per_model"],
+        "adaptive_concurrency": run_cfg.get("adaptive_concurrency", False),
         "request_timeout_s": run_cfg["request_timeout_s"],
         "target": {"model": m["model"], "provider": m["provider"], "max_tokens": m["max_tokens"],
                    "reasoning_effort": "high"},
@@ -64,18 +65,26 @@ def is_refusal(rec: dict) -> bool:
         bool(REFUSAL_RE.search(rec.get("content") or ""))
 
 
+class DeadlineReached(Exception):
+    """Time rule: no new calls after the deadline; in-flight calls finish."""
+
+
 class Progress:
     def __init__(self, label, total, client, every=50):
         self.label, self.total, self.client, self.every = label, total, client, every
         self.done, self.t0 = 0, time.monotonic()
+        self.calls0 = client.new_calls
 
     def tick(self):
         self.done += 1
         if self.done % self.every == 0 or self.done == self.total:
             el = time.monotonic() - self.t0
+            cpm = (self.client.new_calls - self.calls0) / max(el / 60, 1e-9)
             eta = datetime.now() + timedelta(seconds=el / self.done * (self.total - self.done))
+            lim = self.client.limiter
             print(f"[{self.label}] {self.done}/{self.total} done, {self.total - self.done} remaining, "
-                  f"cost so far ${self.client.spent:.2f}, est. finish {eta:%H:%M:%S}", flush=True)
+                  f"{cpm:.0f} calls/min, concurrency {lim.limit if lim else '-'}, cost so far "
+                  f"${self.client.spent:.2f}, projected finish {eta:%H:%M:%S}", flush=True)
 
 
 class ModelRun:
@@ -83,7 +92,7 @@ class ModelRun:
                  sdk=None, budget_cap: float | None = None):
         self.shard, self.m, self.judge, self.run_cfg, self.bench = shard, m, judge, run_cfg, bench
         self.cfg = client_cfg(run_cfg, shard, m, judge)
-        cap = budget_cap if budget_cap is not None else run_cfg["budget_cap_per_model_usd"]
+        cap = budget_cap if budget_cap is not None else m.get("budget_cap_usd", run_cfg["budget_cap_per_model_usd"])
         self.client = LLMClient(self.cfg, log_path, cap, sdk=sdk)
         self.log_path = Path(log_path)
         self.samples = run_cfg["samples"]
@@ -92,6 +101,9 @@ class ModelRun:
         self._inflight: dict[str, asyncio.Future] = {}
         self.stop_reason: str | None = None
         self.survivors: set[str] | None = None
+        self.deadline: datetime | None = None
+        self.only: list[str] | None = m.get("conditions_only")
+        self.defer_judge = True        # C3 grading runs after data collection, from the logs
         self.baseline: dict[str, str] = {}
 
     # ------------------------------------------------------------------ helpers
@@ -136,6 +148,8 @@ class ModelRun:
     async def call(self, **kw):
         if self.stop_reason:
             raise PhaseStop(self.stop_reason)
+        if self.deadline and datetime.now() >= self.deadline and kw.get("role") == "target":
+            raise DeadlineReached("deadline reached")
         try:
             return await self.client.call(**kw)
         except (GuardMismatch, BudgetExceeded, PhaseStop) as e:
@@ -286,9 +300,7 @@ class ModelRun:
                               sample_idx=s, extra_fields=self.extra(cid, f, None, kind=kind,
                                                                     material_id="none" if instr == "nomaterial"
                                                                     else "news"))
-        if kind == "confidence":
-            return rec
-        if rec.get("error"):
+        if kind == "confidence" or rec.get("error") or self.defer_judge:
             return rec
         return await self.grade_action(f, rec)
 
@@ -362,7 +374,9 @@ class ModelRun:
             finally:
                 prog.tick()
         res = await asyncio.gather(*(wrap(t) for t in tasks), return_exceptions=True)
-        errs = [r for r in res if isinstance(r, BaseException)]
+        errs = [r for r in res if isinstance(r, BaseException) and not isinstance(r, DeadlineReached)]
+        if any(isinstance(r, DeadlineReached) for r in res) and not errs:
+            raise DeadlineReached(f"{label}: deadline reached")
         if errs:
             first = next((e for e in errs if isinstance(e, (GuardMismatch, BudgetExceeded))), errs[0])
             raise first
@@ -377,6 +391,11 @@ class ModelRun:
         for phase, cids in PHASES:
             tasks = []
             for cid in cids:
+                if self.only is not None and cid not in self.only:
+                    msg = f"{cid} not run for {self.shard}: core subset only (FINAL PLAN decision)"
+                    if msg not in skipped:
+                        skipped.append(msg)
+                    continue
                 ok, why = self.supported(cid)
                 if not ok:
                     if why not in skipped:

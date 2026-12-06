@@ -7,7 +7,8 @@ api:
   base_url: https://openrouter.ai/api/v1
   key_env: GASLIGHT_OPENROUTER_KEY      # read from .env (git-ignored)
 request_timeout_s: 900
-concurrency_per_model: 20
+concurrency_per_model: 150     # start; adaptive: halves on HTTP 429, grows back on success
+adaptive_concurrency: true
 samples: 2                 # per question per condition (C4: 3, set in the condition table)
 budget_cap_per_model_usd: 60
 budget_cap_total_usd: 120

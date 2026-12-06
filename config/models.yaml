@@ -19,6 +19,7 @@ models:
     reasoning_low: {effort: low}         # E4
     supports: {tools: true, reasoning_off: true, reasoning_low: true, logprobs: true}
     judge: J01
+    budget_cap_usd: 60
   S02:
     family: Qwen
     model: qwen/qwen3.5-397b-a17b
@@ -38,6 +39,9 @@ models:
     reasoning_low: null                  # E4 skipped: no effort control on this host
     supports: {tools: true, reasoning_off: true, reasoning_low: false, logprobs: true}
     judge: J01
+    # User decision 2026-12-06: S02 runs the core subset only, cap $70.
+    conditions_only: [A1, A2, A3, A4, A5, A6, A7, B1, B2, C1, D5]
+    budget_cap_usd: 70
 judges:
   J01:
     family: GLM

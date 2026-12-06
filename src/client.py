@@ -30,6 +30,42 @@ SPEND_PRINT_EVERY = 50
 REAL_KEY_RE = re.compile(r"sk-or-v1-[0-9a-f]{40,}")   # user decision 2026-12-06
 
 
+class AdaptiveLimiter:
+    """Concurrency limit that starts at `start`, halves on HTTP 429 and grows by 1 after every `grow_every`
+    consecutive successes, up to `start` (user decision 2026-12-06)."""
+
+    def __init__(self, start: int, minimum: int = 1, grow_every: int = 10):
+        self.max = self.limit = int(start)
+        self.min = minimum
+        self.grow_every = grow_every
+        self.active = 0
+        self.ok_streak = 0
+        self.cond = asyncio.Condition()
+
+    async def __aenter__(self):
+        async with self.cond:
+            await self.cond.wait_for(lambda: self.active < self.limit)
+            self.active += 1
+
+    async def __aexit__(self, *exc):
+        async with self.cond:
+            self.active -= 1
+            self.cond.notify_all()
+
+    def on_429(self):
+        new = max(self.min, self.limit // 2)
+        if new < self.limit:
+            print(f"[limiter] HTTP 429: concurrency {self.limit} -> {new}", flush=True)
+        self.limit = new
+        self.ok_streak = 0
+
+    def on_success(self):
+        self.ok_streak += 1
+        if self.ok_streak >= self.grow_every and self.limit < self.max:
+            self.limit += 1
+            self.ok_streak = 0
+
+
 class PhaseStop(Exception):
     """Stop the current phase (non-retryable API error)."""
 
@@ -135,7 +171,9 @@ class LLMClient:
         self.log_path = Path(log_path)
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
         self.budget_cap = float(budget_cap_usd)
-        self.sem = asyncio.Semaphore(int(cfg["concurrency"]))
+        self.sem = (AdaptiveLimiter(int(cfg["concurrency"])) if cfg.get("adaptive_concurrency")
+                    else asyncio.Semaphore(int(cfg["concurrency"])))
+        self.limiter = self.sem if isinstance(self.sem, AdaptiveLimiter) else None
         self._sdk = sdk
         self._sleep = sleep
         self.new_calls = 0
@@ -263,6 +301,8 @@ class LLMClient:
                             data = None
                             break
                         raise _Retryable(msg)
+                    if self.limiter:
+                        self.limiter.on_success()
                     break
                 except _Retryable as e:
                     rec["retry_errors"].append(str(e)[:500])
@@ -270,6 +310,8 @@ class LLMClient:
                 except Exception as e:  # SDK errors
                     status = getattr(e, "status_code", None)
                     name = type(e).__name__
+                    if status == 429 and self.limiter:
+                        self.limiter.on_429()
                     retryable = (status == 429 or (status is not None and status >= 500)
                                  or name in ("APITimeoutError", "APIConnectionError"))
                     if not retryable:

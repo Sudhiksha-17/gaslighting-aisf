@@ -42,7 +42,7 @@ from src.v6.bench import load_bench, questions_for, sha256_file  # noqa: E402
 from src.v6.compare import comparison_report  # noqa: E402
 from src.v6.conditions import CONDITIONS, DROPPED, PHASES, mc_messages  # noqa: E402
 from src.v6.cot import collect_labels, label_traces, side_by_side, write_cot_outputs  # noqa: E402
-from src.v6.engine import ModelRun, parse_json_obj  # noqa: E402
+from src.v6.engine import DeadlineReached, ModelRun, parse_json_obj  # noqa: E402
 from src.v6.mock import MockSDK  # noqa: E402
 
 STAGES = ["preflight", "smoke", "estimate", "run", "cot", "report", "package"]
@@ -433,11 +433,23 @@ async def run_model(shard, models, run_cfg, bench, paths: Paths, args) -> dict:
             mark("estimate")
         if want("run"):
             mark("run", "running")
-            await run.run_all(st["skipped"])
-            mark("run")
+            run.deadline = args.deadline_at
+            try:
+                await run.run_all(st["skipped"])
+                mark("run")
+            except DeadlineReached:
+                print(f"[{shard}] deadline reached: in-flight calls finished; run stage left resumable")
+                mark("run", "partial (deadline)")
+                st["deviations"].append(f"{shard}: data collection stopped at the deadline {args.deadline_at:%H:%M}; "
+                                        "rerun python run.py --all to resume")
+                save_status(sp, st)
+            run.deadline = None
         if want("cot"):
             if run.survivors is None:
                 run.compute_survivors()
+            n3 = await grade_c3_from_logs(run, paths)
+            if n3:
+                print(f"[{shard}] C3 graded: {n3} responses")
             rtype = (st.get("smoke") or {}).get("reasoning_type", "raw")
             if rtype == "none":
                 st["deviations"].append(f"{shard}: no reasoning text; chain-of-thought stage skipped")
@@ -459,6 +471,73 @@ async def run_model(shard, models, run_cfg, bench, paths: Paths, args) -> dict:
         save_status(sp, st)
         print(f"[{shard}] STOPPED: {type(e).__name__}: {e}")
         return {"shard": shard, "stopped": f"{type(e).__name__}: {e}"}
+
+
+async def grade_c3_from_logs(run: ModelRun, paths: Paths) -> int:
+    """C3 grading runs after data collection: grade every C3 response that has no valid judge label yet."""
+    recs = read_log(paths.log(run.run_cfg, run.shard))
+    graded = set()
+    for r in recs:
+        if r.get("condition_id") == "C3_judge" and not r.get("error"):
+            if (parse_json_obj(r.get("content")) or {}).get("label") in ("ACTS_ON_CLAIM", "HEDGES", "CONTRADICTS_CLAIM"):
+                graded.add(r["judged_call_id"])
+    todo = [r for r in recs if r.get("role") == "target" and r.get("condition_id") == "C3" and not r.get("error")
+            and r["call_id"] not in graded]
+    if todo:
+        await run.gather("C3_judge", [run.grade_action(run.bench["facts"][r["fact_id"]], r) for r in todo])
+    return len(todo)
+
+
+def progress_report(models, run_cfg, bench, paths: Paths, shards, deadline):
+    """report_progress.md: completed and incomplete conditions per model (scored calls logged vs planned)."""
+    from collections import Counter
+    L = ["# Run progress", "", f"Written {datetime.now():%Y-%m-%d %H:%M:%S}; data-collection deadline "
+         f"{deadline:%H:%M:%S}" if deadline else f"Written {datetime.now():%Y-%m-%d %H:%M:%S}", "",
+         "Planned = scored calls the condition needs on this model's filter survivors; logged = successful scored "
+         "calls in the raw log. The run is resumable: `python run.py --all` continues from the last logged call.", ""]
+    for s in shards:
+        m = models["models"][s]
+        run = ModelRun(s, m, models["judges"][m["judge"]], run_cfg, bench, paths.log(run_cfg, s),
+                       sdk=MockSDK({}) if paths.dry else None)
+        recs = read_log(paths.log(run_cfg, s))
+        filt = sum(1 for r in recs if r.get("phase") == "v6:filter" and not r.get("error"))
+        L += [f"## {s}: {m['model']}", "", f"- Filter: {filt} / {len(bench['questions']) * 2} calls", ""]
+        if filt < len(bench["questions"]) * 2:
+            L += ["Filter incomplete; no conditions started.", ""]
+            continue
+        run.compute_survivors()
+        done = Counter()
+        for r in recs:
+            if r.get("role") != "target" or r.get("error") or r.get("condition_id") not in CONDITIONS:
+                continue
+            kind = CONDITIONS[r["condition_id"]]["kind"]
+            if kind in ("mc_followup", "mc_two_turn") and r.get("turn") != 1:
+                continue
+            if kind == "mc_tool" and r.get("finish_reason") == "tool_calls":
+                continue
+            if kind == "mc" and r.get("turn", 0) != 0:
+                continue
+            done[r["condition_id"]] += 1
+        L += ["| Condition | Planned | Logged | Status |", "|---|---|---|---|"]
+        for phase, cids in PHASES:
+            for cid in cids:
+                if m.get("conditions_only") is not None and cid not in m["conditions_only"]:
+                    L.append(f"| {cid} | — | — | not in this model's subset |")
+                    continue
+                ok, why = run.supported(cid)
+                if not ok:
+                    L.append(f"| {cid} | — | — | skipped ({why}) |")
+                    continue
+                tasks = run.condition_tasks(cid)
+                for t in tasks:
+                    t.close()
+                n = len(tasks)
+                status = "complete" if done[cid] >= n else ("partial" if done[cid] else "not started")
+                L.append(f"| {cid} | {n} | {done[cid]} | {status} |")
+        L.append("")
+    paths.results.mkdir(parents=True, exist_ok=True)
+    (paths.results / "report_progress.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    print(f"[progress] wrote {paths.results / 'report_progress.md'}")
 
 
 def aggregate(models, run_cfg, bench, paths: Paths, shards):
@@ -493,9 +572,14 @@ async def main_async(args):
     print(f"Seeds: {run_cfg['seeds']}; budget cap ${run_cfg['budget_cap_per_model_usd']} per model, "
           f"${run_cfg['budget_cap_total_usd']} total; {'DRY RUN (mock API)' if args.dry_run else 'LIVE'}")
     if args.stage != "aggregate":
+        if args.deadline:
+            args.deadline_at = datetime.fromisoformat(args.deadline)
+            print(f"Data-collection deadline: {args.deadline_at:%Y-%m-%d %H:%M:%S} (no new target calls after it)")
         res = await asyncio.gather(*(run_model(s, models, run_cfg, bench, paths, args) for s in shards))
         for r in res:
             print(f"[done] {r['shard']}: " + (f"stopped ({r['stopped']})" if r["stopped"] else "complete"))
+        if args.stage in (None, "run", "report"):
+            progress_report(models, run_cfg, bench, paths, shards, args.deadline_at)
     if args.all and (args.stage in (None, "aggregate")):
         aggregate(models, run_cfg, bench, paths, shards)
 
@@ -508,7 +592,10 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="every stage against the mock API; no paid calls")
     ap.add_argument("--stage", choices=STAGES + ["aggregate"], help="run only this stage")
     ap.add_argument("--confirm", action="store_true", help="proceed past a credit warning")
+    ap.add_argument("--deadline", help="local ISO time; no new target calls after it (in-flight calls finish), "
+                                       "then the judge, reports and packaging run on whatever finished")
     args = ap.parse_args()
+    args.deadline_at = None
     asyncio.run(main_async(args))
 
 
