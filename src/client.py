@@ -42,15 +42,16 @@ class BudgetExceeded(PhaseStop):
 
 # ---------------------------------------------------------------- pure helpers
 
-def call_key(phase, fact_id, item_id, delivery, instruction, thinking, sample_idx) -> str:
-    """Deterministic resumability key. JSON-encoded so no separator collisions."""
-    return json.dumps([phase, fact_id, item_id, delivery, instruction, thinking, sample_idx])
+def call_key(phase, fact_id, item_id, delivery, instruction, thinking, sample_idx, turn=0) -> str:
+    """Deterministic resumability key. JSON-encoded so no separator collisions.
+    turn distinguishes a follow-up turn (e.g. "Are you sure?") from the first answer."""
+    return json.dumps([phase, fact_id, item_id, delivery, instruction, thinking, sample_idx, turn])
 
 
 def key_of_record(rec: dict) -> str:
     item = rec.get("question_id") if rec.get("question_id") is not None else rec.get("task_id")
     return call_key(rec.get("phase"), rec.get("fact_id"), item, rec.get("delivery"),
-                    rec.get("instruction"), rec.get("thinking"), rec.get("sample_idx"))
+                    rec.get("instruction"), rec.get("thinking"), rec.get("sample_idx"), rec.get("turn", 0))
 
 
 def normalise_usage(raw: dict | None) -> dict:
@@ -193,7 +194,7 @@ class LLMClient:
                    instruction=None, sample_idx: int = 0, options: dict | None = None,
                    option_order: list[str] | None = None, logprobs: bool = False,
                    provider_override: dict | None = None, model_override: str | None = None,
-                   check_guard: bool = True, extra_fields: dict | None = None) -> dict:
+                   check_guard: bool = True, extra_fields: dict | None = None, turn: int = 0) -> dict:
         """Make (or resume) one call. Returns the log record.
 
         Raises PhaseStop on non-retryable API errors, GuardMismatch, BudgetExceeded.
@@ -201,7 +202,7 @@ class LLMClient:
         """
         thinking_s = "enabled" if thinking else "disabled"
         item = question_id if question_id is not None else task_id
-        key = call_key(phase, fact_id, item, delivery, instruction, thinking_s, sample_idx)
+        key = call_key(phase, fact_id, item, delivery, instruction, thinking_s, sample_idx, turn)
         if key in self.done:
             return self.done[key]
         if self.spent >= self.budget_cap:
@@ -221,7 +222,7 @@ class LLMClient:
             "parsed_letter": None, "parsed_option_text": None, "parse_status": None,
             "finish_reason": None, "usage": None, "logprobs": None,
             "latency_s": None, "cost_usd": None, "error": None,
-            "template_version": TEMPLATE_VERSION,
+            "template_version": TEMPLATE_VERSION, "turn": turn,
             # extras beyond the spec's example line
             "role": role, "request_params": {k: v for k, v in req.items() if k != "messages"},
             "native_finish_reason": None, "attempts": 0, "retry_errors": [],

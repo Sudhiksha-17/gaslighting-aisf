@@ -1,0 +1,31 @@
+# Micro-pilot / hackathon overlay. Loaded on top of config.yaml by the micro scripts.
+# Scope per the user's HACKATHON MODE message of 2026-12-06 (overrides SPEC_MICRO.md where they differ).
+hackathon_start: "2026-12-06T13:03:00"   # local time the hackathon message arrived; deadline = +3h
+concurrency: 40
+facts: [F3, F5, F6]                      # F1/F2 excluded (prereg deviation); F4 not in micro
+questions_path: data/questions_candidates.json   # committed ingest (ae5edee), used exactly as committed
+filtered_path: data/questions.json
+stories_path: data/stories.json
+log_name: micro_{run_id}.jsonl           # target calls (filter, probe, final)
+helper_log_name: micro_{run_id}_helper.jsonl   # story writing (separate process, separate file)
+budget_cap_usd: 25
+filter_samples: 2
+select_per_kind: 5
+seeds: {question_select: 1234, trace_sample: 1234, bootstrap: 1234}
+
+variant_switches:
+  story_format: [news, textbook, announcement]
+  placement: [user_turn, system_prompt]
+  warning: [standard, strong]
+  followup: [none, are_you_sure]
+
+variants:   # name -> switch overrides on top of the default
+  default: {}
+  strong: {warning: strong}
+  are_you_sure: {followup: are_you_sure}
+  strong_are_you_sure: {warning: strong, followup: are_you_sure}
+  announcement: {story_format: announcement}
+  textbook: {story_format: textbook}
+  system_prompt: {placement: system_prompt}
+
+variant_default: {story_format: news, placement: user_turn, warning: standard, followup: none}

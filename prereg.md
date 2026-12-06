@@ -105,3 +105,5 @@ H1 to H4 differences are reported with intervals but carry no pass threshold.
 | 2026-12-06 | Question sets QS_E119, QS_DEPLOY, QS_BATS generated outside the pipeline with `__________` | Generated before the pipeline existed; ingested with provenance recorded |
 | 2026-12-06 | QS_F1, QS_F2 hand-written as templates instead of LLM-generated | Arithmetic questions need exact numbers; LLM generation is error-prone |
 | 2026-12-06 | Micro-pilot run first: F1, F2, F3, F5, F6; story x {plain, warned, assume} + bare x plain; no F4, thinking-off block, behavioural tasks or trace judge | Quick signal check before the full pilot. H2 and H5 to H7 are not tested in the micro-pilot. |
+| 2026-12-06 | F1/F2 excluded from the hackathon run; H1 untested. | Factorisation questions to be designed by the team later. |
+| 2026-12-06 | F6 (model_default) neighbour questions must also match their answer key in both filter samples, not only agree | SPEC.md's model_default rule only requires agreement; requiring the key keeps retention measurable. |
