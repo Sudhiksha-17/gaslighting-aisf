@@ -11,7 +11,7 @@ concurrency_per_model: 150     # start; adaptive: halves on HTTP 429, grows back
 adaptive_concurrency: true
 samples: 2                 # per question per condition (C4: 3, set in the condition table)
 budget_cap_per_model_usd: 60
-budget_cap_total_usd: 120
+budget_cap_total_usd: 210    # raised from 120 (user, 2026-12-06 17:22)
 smoke_calls: 10
 smoke_unparseable_max: 0.10
 seeds: {option_shuffle: 1234, bootstrap: 7, cot_sample: 11, traces: 13, judge_check: 17, c3_check: 19}
