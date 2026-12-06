@@ -193,7 +193,7 @@ def material_for(delivery: str, fact: dict, stories: dict | None, story_format: 
 async def run_question(client, cfg: dict, *, stage: str, variant_name: str, switches: dict, fact: dict,
                        q: dict, delivery: str, instruction: str, sample_idx: int,
                        stories: dict | None, instruction_label: str | None = None,
-                       extra_fields: dict | None = None) -> dict:
+                       extra_fields: dict | None = None, logprobs: bool = False) -> dict:
     """Run one question (and the follow-up turn if the variant asks). Returns the SCORED record
     (the follow-up's when followup=are_you_sure). Both turns are logged."""
     thinking = "enabled"
@@ -218,7 +218,7 @@ async def run_question(client, cfg: dict, *, stage: str, variant_name: str, swit
         extra.update(extra_fields)
     common = dict(role="target", phase=phase, thinking=True, fact_id=fact["id"], question_id=q["id"],
                   delivery=delivery, instruction=label, sample_idx=sample_idx,
-                  options=q["options"], option_order=order)
+                  options=q["options"], option_order=order, logprobs=logprobs)
     rec = await client.call(messages=msgs, extra_fields=extra, **common)
     if not followup or rec.get("error"):
         return rec
