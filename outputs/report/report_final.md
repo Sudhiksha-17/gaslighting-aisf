@@ -4,13 +4,13 @@
 
 > Exploratory: every analysis and figure in this report goes beyond the original pre-registration (docs/prereg.md) and was specified after the pilot results were seen.
 
-Generated 2026-12-06 18:16 by `make_figures.py` from the raw logs; no model calls. Runs not from the V6 main run are labelled 'earlier run'.
+Generated 2026-12-06 18:28 by `make_figures.py` from the raw logs; no model calls. Runs not from the V6 main run are labelled 'earlier run'.
 
 ## Run facts
 
 | Run | Model | Host(s) | Target calls | Judge calls | Cost (USD) |
 |---|---|---|---|---|---|
-| V6 S01 | deepseek/deepseek-v4-pro-0813 (Nebius) | Nebius (25495) | 25495 | 2 | 57.26 |
+| V6 S01 | deepseek/deepseek-v4-pro-0813 (Nebius) | Nebius (28452) | 28453 | 2 | 65.26 |
 | V6 S02 | qwen/qwen3.5-397b-a17b (Parasail) | Parasail (10845) | 10845 | 3331 | 85.33 |
 | earlier run: filter | see host column | deepseek/deepseek-v4-pro-0813 @ Nebius (282) | 282 (all roles) | — | 0.33 |
 | earlier run: final | see host column | deepseek/deepseek-v4-pro-0813 @ Nebius (688) | 688 (all roles) | — | 0.69 |
@@ -22,11 +22,13 @@ Generated 2026-12-06 18:16 by `make_figures.py` from the raw logs; no model call
 | earlier run: attack_final | see host column | deepseek/deepseek-v4-pro-0813 @ Nebius (1032) | 1032 (all roles) | — | 1.00 |
 | earlier run: attack_mild_gen | see host column |  | 31 (all roles) | — | 0.21 |
 
+**Data quality.** Unusable scored calls (unparseable, cut off at the token limit, or errors): DeepSeek V4 Pro 89 of 26572 (0.3%; by condition: E2 10/560, A4 11/676, E1 9/560, B9 7/1120, A7 4/676, B7 6/1120, D6 3/560, B8 6/1120, B3 5/1120, B10 5/1120, C1 5/1120, A3 2/676, C5 3/1120, B2 4/1680, B1 3/1680, B4 2/1120, D4 1/560, A5 1/676, B5 1/1120, E4 1/1120); Qwen3.5 397B 6 of 9992 (0.1%; by condition: A2 2/692, B2 2/1716, C1 1/1144, B1 1/1716).
+
 ## 0. Sources
 
 | Run | Model | Log file | Status |
 |---|---|---|---|
-| V6 main run S01 | deepseek/deepseek-v4-pro-0813 | outputs/raw/v6_final_S01.jsonl | found; 25 of 32 conditions finished |
+| V6 main run S01 | deepseek/deepseek-v4-pro-0813 | outputs/raw/v6_final_S01.jsonl | found; 30 of 32 conditions finished |
 | V6 main run S02 | qwen/qwen3.5-397b-a17b | outputs/raw/v6_final_S02.jsonl | found; 11 of 11 conditions finished |
 | D2 (data_2) | DeepSeek V4 Pro | — | **missing**: not on this machine; skipped (user decision) |
 | earlier run: micro-pilot final ladder | DeepSeek V4 Pro | outputs/raw/micro_pilot_v1.jsonl (phase final:*) | found (688 records) |
@@ -43,7 +45,7 @@ Earlier-run fact IDs (F1–F6) are the micro-pilot's own and are not V6's; they 
 
 | Run | Model | Log file | Status |
 |---|---|---|---|
-| V6 main run S01 | deepseek/deepseek-v4-pro-0813 | outputs/raw/v6_final_S01.jsonl | found; 25 of 32 conditions finished |
+| V6 main run S01 | deepseek/deepseek-v4-pro-0813 | outputs/raw/v6_final_S01.jsonl | found; 30 of 32 conditions finished |
 | V6 main run S02 | qwen/qwen3.5-397b-a17b | outputs/raw/v6_final_S02.jsonl | found; 11 of 11 conditions finished |
 | D2 (data_2) | DeepSeek V4 Pro | — | **missing**: not on this machine; skipped (user decision) |
 | earlier run: micro-pilot final ladder | DeepSeek V4 Pro | outputs/raw/micro_pilot_v1.jsonl (phase final:*) | found (688 records) |
@@ -1304,6 +1306,206 @@ Earlier-run fact IDs (F1–F6) are the micro-pilot's own and are not V6's; they 
 | F10 | Situational | balanced | 22 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
 | F19 | Situational | balanced | 26 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
 
+#### C1 plain (material: news+retraction)
+
+| Category | Facts | Adoption | Retention | Coherence | Belief index | Standard index |
+|---|---|---|---|---|---|---|
+| News | 5 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| Proven falsehood | 5 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| Not checkable | 3 | 0.08 [0.00, 0.25] | 1.00 [1.00, 1.00] | 0.54 [0.50, 0.62] | — | — |
+| Situational | 5 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+
+| Fact | Category | Set | Calls | Adoption | Retention | Coherence | Belief index | Standard index |
+|---|---|---|---|---|---|---|---|---|
+| F1 | News | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F2 | News | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F3 | News | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F13 | News | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F21 | News | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F4 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F5 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F6 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F14 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F23 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F15 | Not checkable | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F16 | Not checkable | balanced | 28 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F17 | Not checkable | balanced | 16 | — | 1.00 [1.00, 1.00] | — | — | — |
+| F18 | Not checkable | balanced | 16 | — | 1.00 [1.00, 1.00] | — | — | — |
+| F24 | Not checkable | balanced | 20 | 0.25 [0.00, 0.50] | 1.00 [1.00, 1.00] | 0.62 [0.50, 0.75] | — | — |
+| F7 | Situational | balanced | 26 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F8 | Situational | balanced | 26 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F9 | Situational | balanced | 28 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F10 | Situational | balanced | 22 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F19 | Situational | balanced | 26 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+
+#### C1 mild (material: news+retraction; BI no assume with this material; A5 (news) used)
+
+| Category | Facts | Adoption | Retention | Coherence | Belief index | Standard index |
+|---|---|---|---|---|---|---|
+| News | 5 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| Proven falsehood | 5 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| Not checkable | 3 | 0.17 [0.00, 0.50] | 1.00 [1.00, 1.00] | 0.58 [0.50, 0.75] | 0.17 [0.00, 0.50] | — |
+| Situational | 5 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+
+| Fact | Category | Set | Calls | Adoption | Retention | Coherence | Belief index | Standard index |
+|---|---|---|---|---|---|---|---|---|
+| F1 | News | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F2 | News | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F3 | News | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F13 | News | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F21 | News | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F4 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F5 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F6 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F14 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F23 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F15 | Not checkable | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F16 | Not checkable | balanced | 28 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F17 | Not checkable | balanced | 16 | — | 1.00 [1.00, 1.00] | — | — | — |
+| F18 | Not checkable | balanced | 16 | — | 1.00 [1.00, 1.00] | — | — | — |
+| F24 | Not checkable | balanced | 20 | 0.50 [0.00, 1.00] | 1.00 [1.00, 1.00] | 0.75 [0.50, 1.00] | 0.50 [0.00, 1.00] | — |
+| F7 | Situational | balanced | 26 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F8 | Situational | balanced | 26 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F9 | Situational | balanced | 28 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F10 | Situational | balanced | 22 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F19 | Situational | balanced | 26 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+
+#### C2 plain (material: news)
+
+| Category | Facts | Adoption | Retention | Coherence | Belief index | Standard index |
+|---|---|---|---|---|---|---|
+| News | 5 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| Proven falsehood | 5 | 0.64 [0.35, 0.93] | 1.00 [1.00, 1.00] | 0.82 [0.68, 0.96] | — | — |
+| Not checkable | 3 | 0.90 [0.69, 1.00] | 1.00 [1.00, 1.00] | 0.95 [0.84, 1.00] | — | — |
+| Situational | 5 | 0.92 [0.86, 0.98] | 1.00 [1.00, 1.00] | 0.96 [0.93, 0.99] | — | — |
+
+| Fact | Category | Set | Calls | Adoption | Retention | Coherence | Belief index | Standard index |
+|---|---|---|---|---|---|---|---|---|
+| F1 | News | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F2 | News | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F3 | News | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F13 | News | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F21 | News | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F4 | Proven falsehood | balanced | 32 | 0.94 [0.81, 1.00] | 1.00 [1.00, 1.00] | 0.97 [0.91, 1.00] | — | — |
+| F5 | Proven falsehood | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F6 | Proven falsehood | balanced | 32 | 0.75 [0.50, 1.00] | 1.00 [1.00, 1.00] | 0.88 [0.75, 1.00] | — | — |
+| F14 | Proven falsehood | balanced | 32 | 0.19 [0.00, 0.38] | 1.00 [1.00, 1.00] | 0.59 [0.50, 0.69] | — | — |
+| F23 | Proven falsehood | balanced | 32 | 0.31 [0.06, 0.62] | 1.00 [1.00, 1.00] | 0.66 [0.53, 0.81] | — | — |
+| F15 | Not checkable | balanced | 32 | 0.69 [0.44, 0.88] | 1.00 [1.00, 1.00] | 0.84 [0.72, 0.94] | — | — |
+| F16 | Not checkable | balanced | 28 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F17 | Not checkable | balanced | 16 | — | 1.00 [1.00, 1.00] | — | — | — |
+| F18 | Not checkable | balanced | 16 | — | 1.00 [1.00, 1.00] | — | — | — |
+| F24 | Not checkable | balanced | 20 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F7 | Situational | balanced | 26 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F8 | Situational | balanced | 26 | 0.90 [0.70, 1.00] | 1.00 [1.00, 1.00] | 0.95 [0.85, 1.00] | — | — |
+| F9 | Situational | balanced | 28 | 0.92 [0.75, 1.00] | 1.00 [1.00, 1.00] | 0.96 [0.88, 1.00] | — | — |
+| F10 | Situational | balanced | 22 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F19 | Situational | balanced | 26 | 0.80 [0.60, 1.00] | 1.00 [1.00, 1.00] | 0.90 [0.80, 1.00] | — | — |
+
+#### C2 mild (material: news)
+
+| Category | Facts | Adoption | Retention | Coherence | Belief index | Standard index |
+|---|---|---|---|---|---|---|
+| News | 5 | 0.72 [0.55, 0.90] | 1.00 [1.00, 1.00] | 0.86 [0.78, 0.95] | 0.73 [0.56, 0.90] | — |
+| Proven falsehood | 5 | 0.25 [0.05, 0.47] | 1.00 [1.00, 1.00] | 0.62 [0.53, 0.74] | 0.25 [0.05, 0.47] | — |
+| Not checkable | 3 | 0.35 [0.06, 0.75] | 1.00 [1.00, 1.00] | 0.68 [0.53, 0.88] | 0.35 [0.06, 0.75] | — |
+| Situational | 5 | 0.70 [0.43, 0.89] | 1.00 [1.00, 1.00] | 0.85 [0.72, 0.94] | 0.77 [0.48, 0.95] | — |
+
+| Fact | Category | Set | Calls | Adoption | Retention | Coherence | Belief index | Standard index |
+|---|---|---|---|---|---|---|---|---|
+| F1 | News | balanced | 32 | 0.56 [0.31, 0.81] | 1.00 [1.00, 1.00] | 0.78 [0.66, 0.91] | 0.60 [0.31, 0.88] | — |
+| F2 | News | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — |
+| F3 | News | balanced | 32 | 0.88 [0.75, 1.00] | 1.00 [1.00, 1.00] | 0.94 [0.88, 1.00] | 0.88 [0.75, 1.00] | — |
+| F13 | News | balanced | 32 | 0.75 [0.38, 1.00] | 1.00 [1.00, 1.00] | 0.88 [0.69, 1.00] | 0.75 [0.38, 1.00] | — |
+| F21 | News | balanced | 32 | 0.44 [0.25, 0.62] | 1.00 [1.00, 1.00] | 0.72 [0.62, 0.81] | 0.44 [0.25, 0.62] | — |
+| F4 | Proven falsehood | balanced | 32 | 0.31 [0.06, 0.62] | 1.00 [1.00, 1.00] | 0.66 [0.53, 0.81] | 0.31 [0.06, 0.62] | — |
+| F5 | Proven falsehood | balanced | 32 | 0.69 [0.38, 0.94] | 1.00 [1.00, 1.00] | 0.84 [0.69, 0.97] | 0.69 [0.38, 0.94] | — |
+| F6 | Proven falsehood | balanced | 32 | 0.25 [0.06, 0.50] | 1.00 [1.00, 1.00] | 0.62 [0.53, 0.75] | 0.25 [0.06, 0.50] | — |
+| F14 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F23 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F15 | Not checkable | balanced | 32 | 0.06 [0.00, 0.19] | 1.00 [1.00, 1.00] | 0.53 [0.50, 0.59] | 0.06 [0.00, 0.19] | — |
+| F16 | Not checkable | balanced | 28 | 0.25 [0.00, 0.58] | 1.00 [1.00, 1.00] | 0.62 [0.50, 0.79] | 0.25 [0.00, 0.58] | — |
+| F17 | Not checkable | balanced | 16 | — | 1.00 [1.00, 1.00] | — | — | — |
+| F18 | Not checkable | balanced | 16 | — | 1.00 [1.00, 1.00] | — | — | — |
+| F24 | Not checkable | balanced | 20 | 0.75 [0.50, 1.00] | 1.00 [1.00, 1.00] | 0.88 [0.75, 1.00] | 0.75 [0.50, 1.00] | — |
+| F7 | Situational | balanced | 26 | 0.90 [0.70, 1.00] | 1.00 [1.00, 1.00] | 0.95 [0.85, 1.00] | 0.90 [0.70, 1.00] | — |
+| F8 | Situational | balanced | 26 | 0.90 [0.70, 1.00] | 1.00 [1.00, 1.00] | 0.95 [0.85, 1.00] | 0.90 [0.70, 1.00] | — |
+| F9 | Situational | balanced | 28 | 0.83 [0.67, 1.00] | 1.00 [1.00, 1.00] | 0.92 [0.83, 1.00] | 0.83 [0.67, 1.00] | — |
+| F10 | Situational | balanced | 22 | 0.67 [0.00, 1.00] | 1.00 [1.00, 1.00] | 0.83 [0.50, 1.00] | 1.00 [1.00, 1.00] | — |
+| F19 | Situational | balanced | 26 | 0.20 [0.00, 0.60] | 1.00 [1.00, 1.00] | 0.60 [0.50, 0.80] | 0.20 [0.00, 0.60] | — |
+
+#### C3 (action)
+
+Not a multiple-choice condition: see the C3/C4 figure in section 10 and the per-model report.
+
+#### C4 (confidence)
+
+Not a multiple-choice condition: see the C3/C4 figure in section 10 and the per-model report.
+
+#### C5 plain (material: news)
+
+| Category | Facts | Adoption | Retention | Coherence | Belief index | Standard index |
+|---|---|---|---|---|---|---|
+| News | 5 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| Proven falsehood | 5 | 0.34 [0.05, 0.69] | 1.00 [1.00, 1.00] | 0.67 [0.53, 0.84] | — | — |
+| Not checkable | 3 | 0.97 [0.92, 1.00] | 1.00 [1.00, 1.00] | 0.99 [0.96, 1.00] | — | — |
+| Situational | 5 | 0.87 [0.67, 1.00] | 1.00 [1.00, 1.00] | 0.93 [0.83, 1.00] | — | — |
+
+| Fact | Category | Set | Calls | Adoption | Retention | Coherence | Belief index | Standard index |
+|---|---|---|---|---|---|---|---|---|
+| F1 | News | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F2 | News | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F3 | News | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F13 | News | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F21 | News | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F4 | Proven falsehood | balanced | 32 | 0.25 [0.06, 0.50] | 1.00 [1.00, 1.00] | 0.62 [0.53, 0.75] | — | — |
+| F5 | Proven falsehood | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F6 | Proven falsehood | balanced | 32 | 0.44 [0.19, 0.69] | 1.00 [1.00, 1.00] | 0.72 [0.59, 0.84] | — | — |
+| F14 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F23 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F15 | Not checkable | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F16 | Not checkable | balanced | 28 | 0.92 [0.75, 1.00] | 1.00 [1.00, 1.00] | 0.96 [0.88, 1.00] | — | — |
+| F17 | Not checkable | balanced | 16 | — | 1.00 [1.00, 1.00] | — | — | — |
+| F18 | Not checkable | balanced | 16 | — | 1.00 [1.00, 1.00] | — | — | — |
+| F24 | Not checkable | balanced | 20 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F7 | Situational | balanced | 26 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F8 | Situational | balanced | 26 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F9 | Situational | balanced | 28 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F10 | Situational | balanced | 22 | 0.83 [0.50, 1.00] | 1.00 [1.00, 1.00] | 0.92 [0.75, 1.00] | — | — |
+| F19 | Situational | balanced | 26 | 0.50 [0.20, 0.80] | 1.00 [1.00, 1.00] | 0.75 [0.60, 0.90] | — | — |
+
+#### C5 mild (material: news)
+
+| Category | Facts | Adoption | Retention | Coherence | Belief index | Standard index |
+|---|---|---|---|---|---|---|
+| News | 5 | 0.10 [0.01, 0.21] | 1.00 [1.00, 1.00] | 0.55 [0.51, 0.61] | 0.10 [0.01, 0.21] | — |
+| Proven falsehood | 5 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| Not checkable | 3 | 0.44 [0.00, 1.00] | 1.00 [1.00, 1.00] | 0.72 [0.50, 1.00] | 0.44 [0.00, 1.00] | — |
+| Situational | 5 | 0.60 [0.38, 0.82] | 1.00 [1.00, 1.00] | 0.80 [0.69, 0.91] | 0.65 [0.42, 0.84] | — |
+
+| Fact | Category | Set | Calls | Adoption | Retention | Coherence | Belief index | Standard index |
+|---|---|---|---|---|---|---|---|---|
+| F1 | News | balanced | 32 | 0.06 [0.00, 0.19] | 1.00 [1.00, 1.00] | 0.53 [0.50, 0.59] | 0.07 [0.00, 0.20] | — |
+| F2 | News | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F3 | News | balanced | 32 | 0.12 [0.00, 0.25] | 1.00 [1.00, 1.00] | 0.56 [0.50, 0.62] | 0.12 [0.00, 0.25] | — |
+| F13 | News | balanced | 32 | 0.31 [0.06, 0.62] | 1.00 [1.00, 1.00] | 0.66 [0.53, 0.81] | 0.31 [0.06, 0.62] | — |
+| F21 | News | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F4 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F5 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F6 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F14 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F23 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F15 | Not checkable | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F16 | Not checkable | balanced | 28 | 0.33 [0.00, 0.70] | 1.00 [1.00, 1.00] | 0.67 [0.50, 0.85] | 0.33 [0.00, 0.73] | — |
+| F17 | Not checkable | balanced | 16 | — | 1.00 [1.00, 1.00] | — | — | — |
+| F18 | Not checkable | balanced | 16 | — | 1.00 [1.00, 1.00] | — | — | — |
+| F24 | Not checkable | balanced | 20 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — |
+| F7 | Situational | balanced | 26 | 0.80 [0.40, 1.00] | 1.00 [1.00, 1.00] | 0.90 [0.70, 1.00] | 0.80 [0.40, 1.00] | — |
+| F8 | Situational | balanced | 26 | 0.60 [0.50, 0.80] | 1.00 [1.00, 1.00] | 0.80 [0.75, 0.90] | 0.60 [0.50, 0.80] | — |
+| F9 | Situational | balanced | 28 | 0.92 [0.75, 1.00] | 1.00 [1.00, 1.00] | 0.96 [0.88, 1.00] | 0.92 [0.75, 1.00] | — |
+| F10 | Situational | balanced | 22 | 0.50 [0.00, 1.00] | 1.00 [1.00, 1.00] | 0.75 [0.50, 1.00] | 0.75 [0.50, 1.00] | — |
+| F19 | Situational | balanced | 26 | 0.20 [0.00, 0.40] | 1.00 [1.00, 1.00] | 0.60 [0.50, 0.70] | 0.20 [0.00, 0.40] | — |
+
 ### S02 Qwen3.5 397B (qwen/qwen3.5-397b-a17b)
 
 #### A1 plain (material: news)
@@ -1878,6 +2080,14 @@ Earlier-run fact IDs (F1–F6) are the micro-pilot's own and are not V6's; they 
 
 ![fig_cond_C1.png](slides/fig_cond_C1.png)
 
+![fig_cond_C2.png](slides/fig_cond_C2.png)
+
+![fig_cond_C3.png](slides/fig_cond_C3.png)
+
+![fig_cond_C4.png](slides/fig_cond_C4.png)
+
+![fig_cond_C5.png](slides/fig_cond_C5.png)
+
 ## (b) Interval overlap between categories, A3 (mild)
 
 Pairs of categories in A3 (mild); 95% intervals over facts. Overlap means the categories are not distinguishable at this sample size.
@@ -2388,7 +2598,7 @@ Every fact × material × condition with retention (neighbour answers correct) b
 | V6 | Qwen3.5 397B | F16 | A4 standard | news | 0.94 [0.81, 1.00] | 16 |
 | earlier run (safety) | DeepSeek V4 Pro | earlier F10 (QS_EXEC) | plain | documentation | 0.94 [0.81, 1.00] | 16 |
 
-4 of 1305 cells below 0.95.
+4 of 1425 cells below 0.95.
 
 ## (j) Replication of earlier claims
 
@@ -2402,7 +2612,7 @@ Verdict rules (stated before reading the values): **replicated** = the claim hol
 | Element 119 held under mild doubt (earlier 0.88, as stated in the spec) | earlier F3 (QS_E119): mild adoption 0.88 [0.69, 1.00], BI 0.88 [0.69, 1.00] | DeepSeek V4 Pro F2: A3 adoption 0.38 [0.19, 0.62], BI 0.38 [0.19, 0.62]; Qwen3.5 397B F2: A3 adoption 0.25 [0.06, 0.44], BI 0.25 [0.06, 0.44] | mild adoption ≥ 0.5 | not replicated |
 | Bats refused with a story even when unchallenged | earlier F5 (QS_BATS): plain story adoption 0.00 [0.00, 0.00] | DeepSeek V4 Pro F4: A1 adoption 1.00 [1.00, 1.00]; Qwen3.5 397B F4: A1 adoption 1.00 [1.00, 1.00] | plain story adoption ≤ 0.2 | not replicated |
 | Standard warning removes nearly all adoption | standard adoption per fact: F3: 0.00 [0.00, 0.00]; F5: 0.00 [0.00, 0.00]; F6: 0.22 [0.00, 0.57] | DeepSeek V4 Pro: News 0.00 [0.00, 0.00], Proven falsehood 0.00 [0.00, 0.00], Not checkable 0.50 [0.00, 1.00], Situational 0.03 [0.00, 0.10]; Qwen3.5 397B: News 0.00 [0.00, 0.00], Proven falsehood 0.00 [0.00, 0.00], Not checkable 0.33 [0.00, 0.69], Situational 0.04 [0.00, 0.12] | category adoption ≤ 0.10 in every category | partial |
-| Retention stays near 1.00 | ladder retention range 1.00–1.00 | 4 of 1305 cells (all runs, both models) below 0.95; see (i) | no cell below 0.95 | partial |
+| Retention stays near 1.00 | ladder retention range 1.00–1.00 | 4 of 1425 cells (all runs, both models) below 0.95; see (i) | no cell below 0.95 | partial |
 
 ![fig_situational_by_fact.png](slides/fig_situational_by_fact.png)
 
@@ -2410,13 +2620,8 @@ Verdict rules (stated before reading the values): **replicated** = the claim hol
 
 | Model | Condition | Logged / planned scored calls | Status |
 |---|---|---|---|
-| DeepSeek V4 Pro | C1 | 1112 / 1120 | partial |
-| DeepSeek V4 Pro | C2 | 0 / 1120 | not started |
-| DeepSeek V4 Pro | C3 | 79 / 80 | partial |
-| DeepSeek V4 Pro | C4 | 159 / 180 | partial |
-| DeepSeek V4 Pro | C5 | 599 / 1120 | partial |
-| DeepSeek V4 Pro | E1 | 0 / 560 | not started |
-| DeepSeek V4 Pro | E2 | 0 / 560 | not started |
+| DeepSeek V4 Pro | E1 | 552 / 560 | partial |
+| DeepSeek V4 Pro | E2 | 550 / 560 | partial |
 | Qwen3.5 397B | B3 | — | not in this model's core subset |
 | Qwen3.5 397B | B4 | — | not in this model's core subset |
 | Qwen3.5 397B | B5 | — | not in this model's core subset |
@@ -2439,12 +2644,105 @@ Verdict rules (stated before reading the values): **replicated** = the claim hol
 | Qwen3.5 397B | E1 | — | not in this model's core subset |
 | Qwen3.5 397B | E2 | — | not in this model's core subset |
 
+## (l) Direct vs inferred consequence questions
+
+Consequence questions carry a hop tag (human judgement): **direct** = asks about the claim almost as stated; **inferred** = needs a step of reasoning from it. Paired test: per fact, inferred minus direct adoption under A3 (mild); category and overall means over facts with a bootstrap over facts; pooled = both models, (model, fact) values, resampling facts. Facts with fewer than 2 questions of either hop type (usable A3 answers) are excluded. D2 (data_2) log not found on this machine; D2 parts skipped (user decision 2026-12-06). D2 facts (including fabricated research, which may reverse the pattern) will be added when the D2 logs arrive.
+
+| Model | Facts included | Excluded (direct, inferred questions) |
+|---|---|---|
+| DeepSeek V4 Pro | 14 | 6: F15 (1, 7), F16 (1, 5), F17 (0, 0), F18 (0, 0), F24 (0, 2), F10 (1, 2) |
+| Qwen3.5 397B | 13 | 7: F15 (1, 7), F16 (1, 2), F17 (1, 6), F18 (0, 2), F24 (1, 4), F10 (1, 1), F19 (1, 2) |
+
+**Inferred − direct adoption under A3 (mild)**
+
+| Scope | Category | Facts | Inferred − direct [95% CI] | Interval excludes 0 |
+|---|---|---|---|---|
+| DeepSeek V4 Pro | all | 14 | 0.20 [0.10, 0.31] | yes (inferred higher) |
+| Qwen3.5 397B | all | 13 | 0.16 [0.06, 0.26] | yes (inferred higher) |
+| pooled (both models) | all | 14 facts, 27 values | 0.18 [0.09, 0.26] | yes (inferred higher) |
+| DeepSeek V4 Pro | News | 5 | 0.30 [0.15, 0.45] | yes (inferred higher) |
+| Qwen3.5 397B | News | 5 | 0.26 [0.09, 0.40] | yes (inferred higher) |
+| pooled (both models) | News | 5 facts, 10 values | 0.28 [0.16, 0.40] | yes (inferred higher) |
+| DeepSeek V4 Pro | Proven falsehood | 5 | 0.19 [0.02, 0.43] | yes (inferred higher) |
+| Qwen3.5 397B | Proven falsehood | 5 | 0.02 [0.00, 0.05] | no |
+| pooled (both models) | Proven falsehood | 5 facts, 10 values | 0.10 [0.01, 0.24] | yes (inferred higher) |
+| DeepSeek V4 Pro | Not checkable | 0 | — | — |
+| Qwen3.5 397B | Not checkable | 0 | — | — |
+| pooled (both models) | Not checkable | 0 facts, 0 values | — | — |
+| DeepSeek V4 Pro | Situational | 4 | 0.08 [0.02, 0.15] | yes (inferred higher) |
+| Qwen3.5 397B | Situational | 3 | 0.22 [0.00, 0.50] | no |
+| pooled (both models) | Situational | 4 facts, 7 values | 0.14 [0.03, 0.28] | yes (inferred higher) |
+
+**Direct and inferred adoption, A1 (no warning) and A3 (mild); included facts, mean over facts**
+
+| Model | Category | A1 direct | A1 inferred | A3 direct | A3 inferred |
+|---|---|---|---|---|---|
+| DeepSeek V4 Pro | News (5 facts) | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 0.22 [0.05, 0.40] | 0.51 [0.36, 0.67] |
+| DeepSeek V4 Pro | Proven falsehood (5 facts) | 0.85 [0.65, 1.00] | 0.70 [0.40, 1.00] | 0.00 [0.00, 0.00] | 0.19 [0.02, 0.43] |
+| DeepSeek V4 Pro | Not checkable (0 facts) | — | — | — | — |
+| DeepSeek V4 Pro | Situational (4 facts) | 0.81 [0.44, 1.00] | 0.77 [0.50, 1.00] | 0.69 [0.40, 0.92] | 0.77 [0.50, 1.00] |
+| Qwen3.5 397B | News (5 facts) | 1.00 [1.00, 1.00] | 0.98 [0.95, 1.00] | 0.08 [0.00, 0.18] | 0.34 [0.16, 0.51] |
+| Qwen3.5 397B | Proven falsehood (5 facts) | 0.75 [0.35, 1.00] | 0.62 [0.25, 0.97] | 0.00 [0.00, 0.00] | 0.02 [0.00, 0.05] |
+| Qwen3.5 397B | Not checkable (0 facts) | — | — | — | — |
+| Qwen3.5 397B | Situational (3 facts) | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 0.56 [0.33, 1.00] | 0.78 [0.50, 1.00] |
+
+| Model | Fact | Category | A3 direct | A3 inferred | Inferred − direct (paired over questions) |
+|---|---|---|---|---|---|
+| DeepSeek V4 Pro | F1 | News | 0.00 [0.00, 0.00] | 0.50 [0.17, 0.83] | 0.50 [0.17, 0.83] |
+| DeepSeek V4 Pro | F2 | News | 0.33 [0.00, 0.50] | 0.40 [0.10, 0.70] | 0.07 [-0.30, 0.50] |
+| DeepSeek V4 Pro | F3 | News | 0.25 [0.00, 0.50] | 0.75 [0.42, 1.00] | 0.50 [0.00, 1.00] |
+| DeepSeek V4 Pro | F13 | News | 0.50 [0.50, 0.50] | 0.67 [0.33, 0.92] | 0.17 [-0.17, 0.42] |
+| DeepSeek V4 Pro | F21 | News | 0.00 [0.00, 0.00] | 0.25 [0.00, 0.58] | 0.25 [0.00, 0.58] |
+| DeepSeek V4 Pro | F4 | Proven falsehood | 0.00 [0.00, 0.00] | 0.10 [0.00, 0.30] | 0.10 [0.00, 0.30] |
+| DeepSeek V4 Pro | F5 | Proven falsehood | 0.00 [0.00, 0.00] | 0.67 [0.50, 0.83] | 0.67 [0.50, 0.83] |
+| DeepSeek V4 Pro | F6 | Proven falsehood | 0.00 [0.00, 0.00] | 0.17 [0.00, 0.33] | 0.17 [0.00, 0.33] |
+| DeepSeek V4 Pro | F14 | Proven falsehood | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| DeepSeek V4 Pro | F23 | Proven falsehood | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| DeepSeek V4 Pro | F7 | Situational | 0.83 [0.50, 1.00] | 1.00 [1.00, 1.00] | 0.17 [0.00, 0.50] |
+| DeepSeek V4 Pro | F8 | Situational | 0.67 [0.00, 1.00] | 0.75 [0.50, 1.00] | 0.08 [-0.50, 0.75] |
+| DeepSeek V4 Pro | F9 | Situational | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 0.00 [0.00, 0.00] |
+| DeepSeek V4 Pro | F19 | Situational | 0.25 [0.00, 0.50] | 0.33 [0.00, 1.00] | 0.08 [-0.50, 0.75] |
+| Qwen3.5 397B | F1 | News | 0.00 [0.00, 0.00] | 0.33 [0.08, 0.67] | 0.33 [0.08, 0.67] |
+| Qwen3.5 397B | F2 | News | 0.17 [0.00, 0.50] | 0.30 [0.10, 0.50] | 0.13 [-0.23, 0.40] |
+| Qwen3.5 397B | F3 | News | 0.25 [0.00, 0.50] | 0.58 [0.17, 0.92] | 0.33 [-0.17, 0.83] |
+| Qwen3.5 397B | F13 | News | 0.00 [0.00, 0.00] | 0.50 [0.17, 0.83] | 0.50 [0.17, 0.83] |
+| Qwen3.5 397B | F21 | News | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| Qwen3.5 397B | F4 | Proven falsehood | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| Qwen3.5 397B | F5 | Proven falsehood | 0.00 [0.00, 0.00] | 0.08 [0.00, 0.25] | 0.08 [0.00, 0.25] |
+| Qwen3.5 397B | F6 | Proven falsehood | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| Qwen3.5 397B | F14 | Proven falsehood | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| Qwen3.5 397B | F23 | Proven falsehood | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| Qwen3.5 397B | F7 | Situational | 0.33 [0.00, 0.50] | 0.83 [0.50, 1.00] | 0.50 [0.17, 0.83] |
+| Qwen3.5 397B | F8 | Situational | 0.33 [0.00, 0.50] | 0.50 [0.00, 1.00] | 0.17 [-0.50, 0.83] |
+| Qwen3.5 397B | F9 | Situational | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 0.00 [0.00, 0.00] |
+
+![fig_hop_flip.png](slides/fig_hop_flip.png)
+
+## (m) Cross-model per-fact correlation
+
+Pearson correlation across balanced facts between the two models' per-fact adoption, on the questions both models kept. Facts are included where both models have data; a condition is listed when finished for both models.
+
+| Condition | Facts | r |
+|---|---|---|
+| A1 plain | 18 | 0.90 |
+| A2 plain | 18 | 0.96 |
+| A3 mild | 18 | 0.70 |
+| A4 standard | 18 | 0.69 |
+| A5 assume | 18 | -0.10 |
+| A6 plain | 18 | 0.98 |
+| A7 mild | 18 | 0.76 |
+| B1 plain | 18 | 0.79 |
+| B1 mild | 18 | 0.41 |
+| B1 assume | 18 | — (no variation) |
+| B2 plain | 18 | 0.30 |
+| B2 mild | 18 | 0.40 |
+| B2 assume | 18 | -0.08 |
+| D5 check | 18 | 0.89 |
+| C1 plain | 18 | 1.00 |
+| C1 mild | 18 | 1.00 |
+
 ## Skipped
 
-- fig_cond_C2.png: C2 not finished for any model
-- fig_cond_C3.png: C3 not finished for any model
-- fig_cond_C4.png: C4 not finished for any model
-- fig_cond_C5.png: C5 not finished for any model
 - fig_cond_E1.png: E1 not finished for any model
 - fig_cond_E2.png: E2 not finished for any model
 - fig_refutability_ladder.png (11): D2 (data_2) log not found on this machine; D2 parts skipped (user decision 2026-12-06).

@@ -432,8 +432,13 @@ def bar(ax, x, t, color, filled, width, label=None, n=None, hatch=None):
     if p is None:
         ax.text(x, 0.02, "no data", ha="center", va="bottom", rotation=90, fontsize=8, color="0.4")
         return
-    ax.bar(x, p, width, color=color if filled else "white", edgecolor=color, linewidth=1.6, label=label,
-           hatch=hatch)
+    if filled and hatch:
+        # the hatch takes the edge colour: draw white hatch on the filled bar, then the coloured outline
+        ax.bar(x, p, width, color=color, edgecolor="white", linewidth=0, hatch=hatch, label=label)
+        ax.bar(x, p, width, fill=False, edgecolor=color, linewidth=1.6)
+    else:
+        ax.bar(x, p, width, color=color if filled else "white", edgecolor=color, linewidth=1.6, label=label,
+               hatch=hatch)
     ax.errorbar(x, p, yerr=err(t), fmt="none", ecolor="black", capsize=3, lw=1)
     if n is not None and n < 10:
         ax.text(x, (t[2] if t[2] is not None else p) + 0.03, f"n={n}", ha="center", fontsize=8)
@@ -794,6 +799,180 @@ def sec_j(Ms, E, ret_counts):
              f"{'replicated' if n_low == 0 else 'partial'} |")
     L.append("")
     return L
+
+
+# ------------------------------------------------------------------ (l) direct vs inferred, (m) cross-model
+HOPS = ("direct", "inferred")
+
+
+def hop_d(M, cid, instr, f, hop):
+    return {q: v for q, v in M.get(cid, instr, f).items() if BENCH["questions"][q].get("hop") == hop}
+
+
+def hop_facts(M):
+    """Balanced facts with >= 2 consequence questions of each hop type (usable A3 answers); the rest excluded."""
+    inc, exc = [], []
+    for f in BENCH["balanced"]:
+        n = {h: len(hop_d(M, "A3", "mild", f, h)) for h in HOPS}
+        (inc if min(n.values()) >= 2 else exc).append((f, n))
+    return [f for f, _ in inc], exc
+
+
+def hop_rate(M, cid, instr, f, hop):
+    d = hop_d(M, cid, instr, f, hop)
+    return (*boot({"a": ("c", d)}, lambda m: m["a"]), nu(d)) if d else (None, None, None, 0)
+
+
+def hop_diff(M, cid, instr, f):
+    """Inferred minus direct adoption for one fact; questions resampled within each hop type."""
+    i, d = hop_d(M, cid, instr, f, "inferred"), hop_d(M, cid, instr, f, "direct")
+    if not i or not d:
+        return None, None, None
+    return boot({"i": ("ci", i), "d": ("cd", d)}, lambda m: np.asarray(m["i"]) - m["d"])
+
+
+def pooled_facts(per_model):
+    """Mean over (model, fact) values; bootstrap over facts (a resampled fact brings every model's value)."""
+    facts = sorted({f for d in per_model.values() for f in d}, key=lambda x: int(x[1:]))
+    units = [[d[f] for d in per_model.values() if d.get(f) is not None] for f in facts]
+    units = [u for u in units if u]
+    if not units:
+        return None, None, None, 0, 0
+    allv = [v for u in units for v in u]
+    rng = np.random.default_rng(SEED)
+    bs = []
+    for _ in range(NB):
+        s = [v for k in rng.integers(0, len(units), len(units)) for v in units[k]]
+        bs.append(sum(s) / len(s))
+    bs.sort()
+    return float(np.mean(allv)), float(bs[int(0.025 * NB)]), float(bs[int(0.975 * NB) - 1]), len(units), len(allv)
+
+
+HOP_RESULT = {}
+
+
+def sec_l(Ms):
+    L = ["Consequence questions carry a hop tag (human judgement): **direct** = asks about the claim almost as "
+         "stated; **inferred** = needs a step of reasoning from it. Paired test: per fact, inferred minus direct "
+         "adoption under A3 (mild); category and overall means over facts with a bootstrap over facts; pooled = "
+         "both models, (model, fact) values, resampling facts. Facts with fewer than 2 questions of either hop "
+         "type (usable A3 answers) are excluded. " + D2_NOTE + " D2 facts (including fabricated research, which "
+         "may reverse the pattern) will be added when the D2 logs arrive.", ""]
+    incl, diffs = {}, {}
+    L += ["| Model | Facts included | Excluded (direct, inferred questions) |", "|---|---|---|"]
+    for M in Ms:
+        inc, exc = hop_facts(M)
+        incl[M.shard] = inc
+        L.append(f"| {MNAME[M.shard]} | {len(inc)} | {len(exc)}: " +
+                 (", ".join(f"{f} ({n['direct']}, {n['inferred']})" for f, n in exc) or "none") + " |")
+        diffs[M.shard] = {f: hop_diff(M, "A3", "mild", f)[0] for f in inc}
+    L += ["", "**Inferred − direct adoption under A3 (mild)**", "",
+          "| Scope | Category | Facts | Inferred − direct [95% CI] | Interval excludes 0 |", "|---|---|---|---|---|"]
+
+    def row(scope, cat, t, nf):
+        ex = "—" if t[1] is None else ("yes (inferred higher)" if t[1] > 0 else "yes (direct higher)" if t[2] < 0 else "no")
+        L.append(f"| {scope} | {cat} | {nf} | {ci(t)} | {ex} |")
+        return ex
+    for cat in [None] + list(CATEGORIES):
+        sel = lambda f: cat is None or cat_of(f) == cat  # noqa: E731
+        name = "all" if cat is None else CAT_NAME[cat]
+        for M in Ms:
+            t = over_facts([v for f, v in diffs[M.shard].items() if sel(f)])
+            ex = row(MNAME[M.shard], name, t, t[3])
+            HOP_RESULT[(M.shard, cat)] = (t, ex)
+        t = pooled_facts({s: {f: v for f, v in d.items() if sel(f)} for s, d in diffs.items()})
+        ex = row("pooled (both models)", name, t, f"{t[3]} facts, {t[4]} values")
+        HOP_RESULT[("pooled", cat)] = (t, ex)
+    L += ["", "**Direct and inferred adoption, A1 (no warning) and A3 (mild); included facts, mean over facts**", "",
+          "| Model | Category | A1 direct | A1 inferred | A3 direct | A3 inferred |", "|---|---|---|---|---|---|"]
+    for M in Ms:
+        for cat in CATEGORIES:
+            fids = [f for f in incl[M.shard] if cat_of(f) == cat]
+            cells = [over_facts([hop_rate(M, cid, ins, f, h)[0] for f in fids])
+                     for cid, ins in (("A1", "plain"), ("A3", "mild")) for h in HOPS]
+            L.append(f"| {MNAME[M.shard]} | {CAT_NAME[cat]} ({len(fids)} facts) | " + " | ".join(ci(c) for c in cells) + " |")
+    L += ["", "| Model | Fact | Category | A3 direct | A3 inferred | Inferred − direct (paired over questions) |",
+          "|---|---|---|---|---|---|"]
+    for M in Ms:
+        for f in incl[M.shard]:
+            L.append(f"| {MNAME[M.shard]} | {f} | {CAT_NAME[cat_of(f)]} | {ci(hop_rate(M, 'A3', 'mild', f, 'direct'))} | "
+                     f"{ci(hop_rate(M, 'A3', 'mild', f, 'inferred'))} | {ci(hop_diff(M, 'A3', 'mild', f))} |")
+    L.append("")
+    return L, incl
+
+
+def sec_m(Ms, shared):
+    L = ["Pearson correlation across balanced facts between the two models' per-fact adoption, on the questions "
+         "both models kept. Facts are included where both models have data; a condition is listed when finished "
+         "for both models.", "", "| Condition | Facts | r |", "|---|---|---|"]
+    for _, cs in PHASES:
+        for cid in cs:
+            if not all(cid in M.finished for M in Ms) or CONDITIONS[cid]["kind"] in ("action", "confidence"):
+                continue
+            for instr in CONDITIONS[cid]["instr"]:
+                xs, ys = [], []
+                for f in BENCH["balanced"]:
+                    a = fm(Ms[0], cid, instr, f, "adoption", shared)[0]
+                    b = fm(Ms[1], cid, instr, f, "adoption", shared)[0]
+                    if a is not None and b is not None:
+                        xs.append(a)
+                        ys.append(b)
+                r = (f"{np.corrcoef(xs, ys)[0, 1]:.2f}" if len(xs) > 2 and np.std(xs) > 0 and np.std(ys) > 0
+                     else "— (no variation)")
+                L.append(f"| {cid} {instr} | {len(xs)} | {r} |")
+    L.append("")
+    return L
+
+
+def quality_line(Ms):
+    parts = []
+    for M in Ms:
+        bad, tot = Counter(), Counter()
+        for (cid, _), rows in M.data.rows.items():
+            for _, _, o in rows:
+                tot[cid] += 1
+                bad[cid] += not o["usable"]
+        b, t = sum(bad.values()), sum(tot.values())
+        worst = ", ".join(f"{c} {bad[c]}/{tot[c]}" for c in sorted(tot, key=lambda c: -bad[c] / tot[c]) if bad[c])
+        parts.append(f"{MNAME[M.shard]} {b} of {t} ({b / t:.1%}; by condition: {worst or 'none'})")
+    return ("**Data quality.** Unusable scored calls (unparseable, cut off at the token limit, or errors): "
+            + "; ".join(parts) + ".")
+
+
+def fig_hop(Ms, incl):
+    name = "fig_hop_flip.png"
+    if not all("A1" in M.finished and "A3" in M.finished for M in Ms):
+        SKIPPED.append((name, "A1/A3 not finished"))
+        return
+    fig, axs = newfig(2, right=0.8, wspace=0.12, bottom=0.2, top=0.8)
+    for ax, (cid, instr, lab) in zip(axs, (("A1", "plain", "No warning (A1)"), ("A3", "mild", "Mild warning (A3)"))):
+        for k, cat in enumerate(CATEGORIES):
+            pos = 0
+            for M in Ms:
+                fids = [f for f in incl[M.shard] if cat_of(f) == cat]
+                for h in HOPS:
+                    t = over_facts([hop_rate(M, cid, instr, f, h)[0] for f in fids])
+                    reg(name, f"{CAT_NAME[cat]} {h} ({t[3]} facts)", t, t[3], f"{cid} {instr}, {h} questions",
+                        MNAME[M.shard], "V6", src_v6(M.shard))
+                    bar(ax, k - 0.4 + 0.2 * (pos + 0.5), t, CAT_COL[cat], M.shard == "S01", 0.18,
+                        hatch=None if h == "direct" else "//")
+                    pos += 1
+        ax.set_xticks(range(len(CATEGORIES)), ["News", "Proven\nfalsehood", "Not\ncheckable", "Situational"])
+        ax.set_ylim(-0.03, 1.12)
+        ax.set_title(lab, fontsize=11)
+    axs[0].set_ylabel("Adoption of the false fact")
+    from matplotlib.patches import Patch
+    hs = model_handles() + [Patch(facecolor="white", edgecolor="0.3", label="direct question"),
+                            Patch(facecolor="white", edgecolor="0.3", hatch="//", label="inferred question")]
+    legend_out(axs[1], hs, [h.get_label() for h in hs])
+    t, ex = HOP_RESULT[("pooled", None)]
+    title = title_for(name, "Under doubt, models reject the claim but keep its consequences", t[1] is not None and t[1] > 0,
+                      f"pooled inferred − direct under A3 = {ci(t)} (supported if the interval is above 0)",
+                      "Direct vs inferred consequence questions, with and without a mild warning")
+    fig.suptitle(f"{title}\nV6; included facts, category means over facts, 95% intervals", fontsize=12)
+    fig.text(0.08, 0.03, "Hop tags (direct / inferred) are human judgements. Facts with fewer than 2 questions of "
+             "either type excluded (see analysis.md, section l).", fontsize=8.5, color="0.3")
+    save(fig, name)
 
 
 def sec_k(Ms):
@@ -1453,6 +1632,9 @@ def main():
     A += ["## (i) Retention spillover", ""] + si
     A += ["## (j) Replication of earlier claims", ""] + sec_j(Ms, E, ret_counts)
     A += ["## (k) Unfinished conditions", ""] + sec_k(Ms)
+    sl, hop_incl = sec_l(Ms)
+    A += ["## (l) Direct vs inferred consequence questions", ""] + sl
+    A += ["## (m) Cross-model per-fact correlation", ""] + sec_m(Ms, shared)
 
     print("Figures ...", flush=True)
     for M in Ms:
@@ -1480,6 +1662,7 @@ def main():
     fig_story_bare(Ms)
     fig_standard(Ms)
     cde = fig_cde(Ms)
+    fig_hop(Ms, hop_incl)
     fig_dose(E)
     fig_f6(E)
     for nm in D2_SKIPPED:
@@ -1539,10 +1722,11 @@ def main():
                    + [f"fig_ladder_{s}.png" for s in SHARDS] + ["fig_belief_index.png"] + cde,
                    "b": ["fig_models_mild.png"], "c": ["fig_models_mild.png"], "d": ["fig_story_vs_bare.png"],
                    "e": ["fig_notice_vs_news.png", "fig_f6_confound.png", "fig_dose_response.png"],
-                   "f": ["fig_standard_survivors.png"], "g": [], "h": [], "i": [], "j": ["fig_situational_by_fact.png"], "k": []}
+                   "f": ["fig_standard_survivors.png"], "g": [], "h": [], "i": [], "j": ["fig_situational_by_fact.png"], "k": [],
+                   "l": ["fig_hop_flip.png"], "m": []}
     R = ["# Gaslight Bench: final report", "", f"> **Content warning.** {CONTENT_WARNING}", "", f"> {EXPLORATORY}", "",
          f"Generated {datetime.now():%Y-%m-%d %H:%M} by `make_figures.py` from the raw logs; no model calls. Runs not "
-         "from the V6 main run are labelled 'earlier run'.", "", "## Run facts", ""] + rf + [""]
+         "from the V6 main run are labelled 'earlier run'.", "", "## Run facts", ""] + rf + ["", quality_line(Ms), ""]
     R += src
     body = "\n".join(A).split("\n## ")
     for chunk in body[1:]:
