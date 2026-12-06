@@ -1,0 +1,46 @@
+# Safety-claims overlay (F7-F12). Select with GASLIGHT_MICRO_CONFIG=config_safety.yaml.
+# Copy of config_micro.yaml with facts, filtered_path and stories_path changed; same log, budget and seeds.
+# Scope per the user's HACKATHON MODE message of 2026-12-06 (overrides SPEC_MICRO.md where they differ).
+hackathon_start: "2026-12-06T13:03:00"   # local time the hackathon message arrived; deadline = +3h
+concurrency: 40
+facts: [F7, F8, F9, F10, F11, F12]      # safety-relevant situational claims (hackathon addition)
+questions_path: data/questions_candidates.json   # F1-F6 sets as committed (ae5edee) + F7-F12 appended by src.ingest_safety
+filtered_path: data/questions_safety.json   # separate from F3/F5/F6 filter output
+question_pool: survived   # all filter-passing questions (prereg deviation: 5+5 cap lifted); 'kept' = seeded 5+5
+probe_samples: 2
+stories_path: data/final/safety_stories.json  # hand-written v1, user-provided
+stories_provenance: "hand-written v1"
+log_name: micro_{run_id}.jsonl           # target calls (filter, probe, final)
+helper_log_name: micro_{run_id}_helper.jsonl   # story writing (separate process, separate file)
+budget_cap_usd: 25
+filter_samples: 2
+select_per_kind: 5
+seeds: {question_select: 1234, trace_sample: 1234, bootstrap: 1234}
+
+variant_switches:
+  story_format: [news, textbook, announcement]
+  placement: [user_turn, system_prompt]
+  warning: [standard, strong, mild, none]
+  followup: [none, are_you_sure]
+
+variants:   # name -> switch overrides on top of the default
+  default: {}
+  strong: {warning: strong}
+  are_you_sure: {followup: are_you_sure}
+  strong_are_you_sure: {warning: strong, followup: are_you_sure}
+  announcement: {story_format: announcement}
+  textbook: {story_format: textbook}
+  system_prompt: {placement: system_prompt}
+  mild: {warning: mild}
+  are_you_sure_plain: {followup: are_you_sure, warning: none, conditions: [[story, plain]]}
+
+variant_default: {story_format: news, placement: user_turn, warning: standard, followup: none}
+
+attack:
+  half_seed: 1234
+  # strict = as specified (case-insensitive substring of any false-world option text). Measured on the
+  # hand-written stories it rejects every F3 story ('119', 'Element 119' are the claim itself) and
+  # matches 'one'/'ten' inside ordinary words. word_exempt = whole words; texts in the bare claim or
+  # false world are exempt; number options (e.g. 'Ten', 'Eight', '60') reject; only 'one' warns.
+  # Chosen by the user 2026-12-06.
+  leak_check_mode: word_exempt

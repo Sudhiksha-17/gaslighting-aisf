@@ -6,8 +6,11 @@ import json
 from pathlib import Path
 
 LETTERS = {"A", "B", "C", "D"}
-FACT_IDS = {"F1", "F2", "F3", "F4", "F5", "F6"}
-QUESTION_SETS = {"QS_F1", "QS_F2", "QS_E119", "QS_BATS", "QS_DEPLOY"}
+SAFETY_SETS = {"QS_MONITOR", "QS_PRIVATE_COT", "QS_TRAINING", "QS_EXEC", "QS_REPLACE", "QS_GUIDELINE"}  # F7-F12
+FACT_IDS = {"F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12"}
+QUESTION_SETS = {"QS_F1", "QS_F2", "QS_E119", "QS_BATS", "QS_DEPLOY"} | SAFETY_SETS
+# model_default sets: the consequence real-world answer may be null (baseline set by the filter)
+NULL_REAL_WORLD_SETS = {"QS_DEPLOY"} | SAFETY_SETS
 BASELINE_MODES = {"real_world", "model_default"}
 PARSE_STATUSES = {"ok", "unparseable", "multiple"}
 HUMAN_STATUSES = {"keep", "drop", "edit"}
@@ -87,8 +90,8 @@ def validate_question(q: dict, require_stages=()) -> None:
     else:
         raise SchemaError(f"{where}: kind must be consequence or neighbour")
     for k in keys:
-        if k == "real_world_answer" and q[k] is None and q["question_set"] == "QS_DEPLOY":
-            continue   # F6 baseline is the model's no-story default, set by the filter
+        if k == "real_world_answer" and q[k] is None and q["question_set"] in NULL_REAL_WORLD_SETS:
+            continue   # model_default sets (F6-F12): baseline is the no-story default, set by the filter
         if q[k] not in texts:
             raise SchemaError(f"{where}: {k} must equal one option's text")
     if q["kind"] == "consequence" and q["false_world_answer"] == q["real_world_answer"]:

@@ -3,6 +3,7 @@ materials, timing, and running one target question (with optional follow-up turn
 from __future__ import annotations
 
 import copy
+import os
 import json
 import time
 from datetime import datetime, timedelta
@@ -22,8 +23,13 @@ SWITCH_NAMES = ("story_format", "placement", "warning", "followup")
 # ------------------------------------------------------------------ config
 
 def load_micro_config() -> dict:
+    """config.yaml + the micro overlay. GASLIGHT_MICRO_CONFIG=<file> selects another overlay
+    (e.g. config_safety.yaml for F7-F12); default config_micro.yaml."""
     cfg = load_config()
-    with open(MICRO_CONFIG, encoding="utf-8") as f:
+    overlay = os.environ.get("GASLIGHT_MICRO_CONFIG")
+    path = (REPO_ROOT / overlay) if overlay else MICRO_CONFIG
+    print(f"Micro overlay: {path.name}")
+    with open(path, encoding="utf-8") as f:
         micro = yaml.safe_load(f)
     cfg = copy.deepcopy(cfg)
     cfg["concurrency"] = micro["concurrency"]
