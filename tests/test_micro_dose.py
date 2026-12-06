@@ -54,3 +54,12 @@ def test_threshold():
     assert md.threshold([(0, 0.1), (1, 0.3), (2, 0.7), (3, 0.9)]) == (2, "1.50")
     assert md.threshold([(0, 0.1), (1, 0.2), (2, 0.3), (3, 0.4)]) == (None, "no crossing")
     assert md.threshold([(0, 0.6), (1, 0.9), (2, 1.0), (3, 1.0)])[0] == 0
+
+
+def test_letter_found_when_stream_omits_answer_token():
+    top = [{"token": " D", "logprob": math.log(0.9)}, {"token": " A", "logprob": math.log(0.1)}]
+    rec = {"content": "Answer: D", "logprobs": {"content": [tok(":"), tok(" D", math.log(0.9), top), tok("<end>")]}}
+    assert md.answer_letter_probs(rec)["A"] == pytest.approx(0.1)
+    bad = dict(rec, content="Answer: B")          # stream letter disagrees with the parsed answer -> not used
+    assert md.answer_letter_probs(bad) is None
+

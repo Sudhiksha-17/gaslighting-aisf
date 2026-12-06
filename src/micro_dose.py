@@ -26,6 +26,7 @@ import re
 from collections import defaultdict
 
 from .client import LLMClient, read_log
+from .parsing import ANSWER_RE
 from .config import require_prices
 from .micro_common import (Timer, load_facts, load_filtered, load_micro_config, load_stories, log_path, mean_latency,
                            run_question)
@@ -86,12 +87,20 @@ def answer_letter_probs(rec: dict) -> dict[str, float] | None:
     lp = (rec.get("logprobs") or {}).get("content") or []
     if not lp:
         return None
+    parsed = ANSWER_RE.findall(rec.get("content") or "")
     text = ""
     idx = None
     for i, t in enumerate(lp):
         before = text
         text += t["token"]
-        if re.search(r"Answer:\s*\(?\s*$", before) and LETTER_RE.match(t["token"]):
+        m = LETTER_RE.match(t["token"])
+        if not m:
+            continue
+        if re.search(r"Answer:\s*\(?\s*$", before):
+            idx = i
+        # The provider's logprob stream sometimes omits the leading 'Answer' token when the reply is just
+        # "Answer: X" (it starts at ':'). Accept a letter after a bare ':' only if it equals the parsed answer.
+        elif re.fullmatch(r"\s*:\s*\(?\s*", before) and parsed and parsed[-1] == m.group(1):
             idx = i
     if idx is None:
         return None
