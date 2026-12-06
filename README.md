@@ -23,6 +23,6 @@ The variable name is set in `config.yaml` (`api.key_env`). Raw call logs and wor
 
 ## Layout
 
-- `SPEC.md`, `SPEC_MICRO.md`, `docs/`: build specs. `prereg.md`: hypotheses and logged deviations.
+- `SPEC.md`, `SPEC_MICRO.md`, `docs/`: build specs. `docs/prereg.md`: hypotheses and logged deviations.
 - `src/`: pipeline code. `tests/`: pytest suite (mocked API; no test makes a real call).
 - `data/final/`: final benchmark materials.
