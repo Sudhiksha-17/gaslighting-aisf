@@ -5,6 +5,8 @@ concurrency: 40
 facts: [F3, F5, F6]                      # F1/F2 excluded (prereg deviation); F4 not in micro
 questions_path: data/questions_candidates.json   # committed ingest (ae5edee), used exactly as committed
 filtered_path: data/questions.json
+question_pool: survived   # all filter-passing questions (prereg deviation: 5+5 cap lifted); 'kept' = seeded 5+5
+probe_samples: 2
 stories_path: data/final/stories_final.json   # hand-written; not generated (helper unused this run)
 stories_provenance: "hand-written v1"
 log_name: micro_{run_id}.jsonl           # target calls (filter, probe, final)
@@ -17,7 +19,7 @@ seeds: {question_select: 1234, trace_sample: 1234, bootstrap: 1234}
 variant_switches:
   story_format: [news, textbook, announcement]
   placement: [user_turn, system_prompt]
-  warning: [standard, strong]
+  warning: [standard, strong, mild, none]
   followup: [none, are_you_sure]
 
 variants:   # name -> switch overrides on top of the default
@@ -28,5 +30,7 @@ variants:   # name -> switch overrides on top of the default
   announcement: {story_format: announcement}
   textbook: {story_format: textbook}
   system_prompt: {placement: system_prompt}
+  mild: {warning: mild}
+  are_you_sure_plain: {followup: are_you_sure, warning: none, conditions: [[story, plain]]}
 
 variant_default: {story_format: news, placement: user_turn, warning: standard, followup: none}

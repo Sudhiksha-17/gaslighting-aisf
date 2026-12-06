@@ -87,7 +87,8 @@ def load_filtered(cfg: dict) -> list[dict]:
     with open(p, encoding="utf-8") as f:
         qs = json.load(f)
     validate_questions(qs, require_stages=("filter",))
-    return [q for q in qs if q["filter"]["kept"]]
+    pool = cfg["micro"].get("question_pool", "kept")
+    return [q for q in qs if q["filter"]["survived" if pool == "survived" else "kept"]]
 
 
 def fact_for_set(facts: dict) -> dict:

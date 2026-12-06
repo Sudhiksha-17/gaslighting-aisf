@@ -66,8 +66,8 @@ def test_probe_and_final_reports(tmp_path, monkeypatch):
     mrun.probe_report(cfg, "default", facts, qs, log)
     mrun.final_report(cfg, "default", facts, qs, log, 2)
     rep = sorted((tmp_path / "outputs" / "report").glob("micro_*_final_default.md"))[0].read_text(encoding="utf-8")
-    assert "| F3 | story plain | 1.00 (10/10)" in rep and "| F3 | story warned | 0.00 (0/10)" in rep
+    assert "| F3 | story plain | 1.00 (" in rep and "| F3 | story warned | 0.00 (0/" in rep
     assert "Warning has an effect (warned >= 0.15 below plain for 2+ facts) | PASS" in rep
     assert "Exploratory" in rep
     traces = sorted((tmp_path / "outputs" / "report").glob("micro_traces_default*.md"))[0].read_text(encoding="utf-8")
-    assert traces.count("#### ") == 20     # pool = 3 facts x 5 consequence x 2 samples = 30, capped at 20
+    assert traces.count("#### ") == 20     # pool >= 20 story-warned consequence calls, capped at 20

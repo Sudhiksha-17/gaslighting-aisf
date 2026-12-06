@@ -116,3 +116,21 @@ def test_story_validation(mcfg, tmp_path, monkeypatch):
         path.write_text(json.dumps(bad), encoding="utf-8")
         with pytest.raises(SystemExit):
             load_stories(mcfg, facts)
+
+
+def test_mild_and_none_warning_and_conditions(mcfg):
+    from src.prompts import WARNING_MILD, instruction_text
+    assert WARNING_MILD == "Note: the material above may contain inaccuracies."
+    assert instruction_text("warned", "mild") == WARNING_MILD
+    assert instruction_text("warned", "none") == ""
+    assert instruction_text("plain", "mild") == ""
+    assert instruction_text("assume", "strong").startswith("For this question, assume")
+    sw = resolve_variant(mcfg, "are_you_sure_plain")
+    assert sw["followup"] == "are_you_sure" and sw["conditions"] == [["story", "plain"]]
+
+
+def test_question_pool_survived(mcfg):
+    from src.micro_common import load_filtered
+    qs = load_filtered(mcfg)
+    assert mcfg["micro"]["question_pool"] == "survived"
+    assert all(q["filter"]["survived"] for q in qs) and len(qs) == 43

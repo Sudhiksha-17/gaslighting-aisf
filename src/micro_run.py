@@ -254,6 +254,17 @@ def final_report(cfg, variant, facts, qs, path, samples):
     print(f"\nReport: {out}\nTraces: {tr}\nScatter: {png}")
 
 
+def compare(cfg, variants):
+    from .micro_report import comparison_table
+    facts, qs, path = load_facts(cfg), load_filtered(cfg), log_path(cfg)
+    md = comparison_table(path, variants, {q["id"]: q for q in qs}, list(facts), cfg["micro"]["seeds"]["bootstrap"])
+    out = unique_report_path(f"micro_{cfg['run_id']}_probe_comparison")
+    out.write_text("# Probe comparison" + chr(10) * 2 + md + chr(10), encoding="utf-8")
+    print(md)
+    print(f"{chr(10)}Report: {out}")
+    return 0
+
+
 def _by_set_tokens(recs):
     out = {}
     for r in recs:
@@ -270,13 +281,18 @@ def main() -> int:
     ap.add_argument("--variant", default="default")
     ap.add_argument("--samples", type=int, default=None)
     ap.add_argument("--report-only", action="store_true", help="no calls; rebuild the report from the log")
+    ap.add_argument("--compare", default=None, help="comma-separated probe variants: print side-by-side table, no calls")
     a = ap.parse_args()
     cfg = load_micro_config()
+    if a.compare:
+        return compare(cfg, a.compare.split(","))
     sw = resolve_variant(cfg, a.variant)
     print(f"Variant {a.variant}: {sw}")
     stage = "probe" if a.probe else "final"
     conds = CONDITIONS_PROBE if a.probe else CONDITIONS_FINAL
-    samples = a.samples or (1 if a.probe else 2)
+    samples = a.samples or (cfg["micro"].get("probe_samples", 1) if a.probe else 2)
+    if sw.get("conditions"):
+        conds = [tuple(c) for c in sw["conditions"]]
     if a.report_only:
         facts, qs, path = load_facts(cfg), load_filtered(cfg), log_path(cfg)
     else:

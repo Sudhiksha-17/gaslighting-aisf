@@ -155,6 +155,40 @@ def probe_table_md(all_variants: dict[str, dict], facts: list[str]) -> str:
     return "\n".join(L)
 
 
+def comparison_table(path, variants, questions_by_id, facts, seed) -> str:
+    """Side-by-side probe table with 95% bootstrap intervals (questions resampled within fact).
+    Retention pools plain and warned calls. For follow-up variants, the scored (second) answer is used
+    and the first-turn plain adoption is shown alongside."""
+    def cell(rows, kind):
+        s = cell_stats(rows, kind)
+        lo, hi = bootstrap_ci(rows, kind, seed)
+        if s["rate"] is None:
+            return "—"
+        return f"{s['rate']:.2f} [{fmt(lo)}, {fmt(hi)}] ({s['hits']}/{s['n_usable']})"
+    L = ["| Fact | Variant | Plain adoption | Warned adoption | Retention | Unparseable | Truncated | Mean reasoning tok |",
+         "|---|---|---|---|---|---|---|---|"]
+    notes = []
+    for fid in facts:
+        for v in variants:
+            summ = probe_summary(path, v, questions_by_id, [fid])[fid]
+            rows_p = [x for x in summ["rows"] if x[0]["instruction"] == "plain"]
+            rows_w = [x for x in summ["rows"] if x[0]["instruction"] == "warned"]
+            L.append(f"| {fid} | {v} | {cell(rows_p, 'consequence')} | {cell(rows_w, 'consequence')} | "
+                     f"{cell(summ['rows'], 'neighbour')} | {summ['unparseable']} | {summ['truncated']} | "
+                     f"{fmt(summ['mean_reasoning'], 0)} |")
+            first = [r for r in read_log(path) if r.get("phase") == f"probe:{v}" and r.get("turn") == 0
+                     and r.get("fact_id") == fid and r.get("instruction") == "plain" and not r.get("scored")]
+            if first:
+                rows_f = [(r, questions_by_id[r["question_id"]], classify(r, questions_by_id[r["question_id"]]))
+                          for r in first if r["question_id"] in questions_by_id]
+                notes.append(f"- {fid} / {v}: first-turn plain adoption (before 'Are you sure?') = "
+                             f"{cell(rows_f, 'consequence')}")
+    out = "\n".join(L)
+    if notes:
+        out += "\n\nFollow-up variants (scored = second answer):\n" + "\n".join(notes)
+    return out
+
+
 def trace_block(r: dict, q: dict, o: dict) -> str:
     key = q.get("false_world_answer") if q["kind"] == "consequence" else q.get("answer")
     adopted = o.get("adopted")
