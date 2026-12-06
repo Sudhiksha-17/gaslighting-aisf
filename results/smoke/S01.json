@@ -1,0 +1,52 @@
+{
+ "shard": "S01",
+ "model": "deepseek/deepseek-v4-pro-0813",
+ "host": "nebius/fp8",
+ "calls": 10,
+ "errors": 0,
+ "returned_models": [
+  "deepseek/deepseek-v4-pro-0813"
+ ],
+ "providers": [
+  "Nebius"
+ ],
+ "reasoning_type": "raw",
+ "reasoning_detail_types": [
+  "reasoning.text"
+ ],
+ "mean_reasoning_tokens": 187.8,
+ "mean_completion_tokens": 212.6,
+ "mean_prompt_tokens": 325.0,
+ "cost_per_call": 0.001270896,
+ "openrouter_cost_per_call": 0.001270896,
+ "unparseable_rate": 0.0,
+ "truncated": 0,
+ "mean_latency_s": 3.5953000000000004,
+ "judge": {
+  "model": "z-ai/glm-5.3-flash",
+  "returned": [
+   "z-ai/glm-5.3-flash",
+   "z-ai/glm-5.3-flash"
+  ],
+  "providers": [
+   "Parasail",
+   "Parasail"
+  ],
+  "cost_per_call": 0.00010985000000000001,
+  "reasoning_returned": false
+ },
+ "support_flags": {
+  "E3_reasoning_off_returns_no_reasoning": true,
+  "E3_answer_parsed": true,
+  "E4_low_reasoning_tokens": 143,
+  "E4_answer_parsed": true,
+  "E1_tools_accepted": true,
+  "E1_model_called_tool": true,
+  "judge_trace_label_valid": true,
+  "judge_c3_label_valid": true
+ },
+ "spend_total": 0.01540302,
+ "host_matches_models_yaml": true,
+ "model_matches": true,
+ "pass": true
+}
