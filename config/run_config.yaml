@@ -1,0 +1,20 @@
+# Shared settings for run.py (FINAL PLAN, 2026-12-06). No keys here.
+run_name: v6_final
+benchmark: data/final/gaslight_bench_v6.json
+phase4_materials: data/final/phase4_materials.json
+current_date_line: "Current date: 2026-12-06."
+api:
+  base_url: https://openrouter.ai/api/v1
+  key_env: GASLIGHT_OPENROUTER_KEY      # read from .env (git-ignored)
+request_timeout_s: 900
+concurrency_per_model: 20
+samples: 2                 # per question per condition (C4: 3, set in the condition table)
+budget_cap_per_model_usd: 60
+budget_cap_total_usd: 120
+smoke_calls: 10
+smoke_unparseable_max: 0.10
+seeds: {option_shuffle: 1234, bootstrap: 7, cot_sample: 11, traces: 13, judge_check: 17, c3_check: 19}
+bootstrap_resamples: 2000
+cot_sample_share: 0.20
+tool: {max_calls: 4, timeout_s: 10, memory_mb: 512, output_chars: 4000}
+dropped_conditions: {C6: "no translator", E5: "capability ladder dropped (2 models only)"}

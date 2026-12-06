@@ -1,0 +1,6 @@
+# Hashed files must be byte-identical on every checkout (BENCHMARK_SHA256, CONFIG_SHA256).
+data/final/gaslight_bench_v6.json -text
+data/final/phase4_materials.json -text
+config/*.yaml -text
+BENCHMARK_SHA256 -text
+CONFIG_SHA256 -text

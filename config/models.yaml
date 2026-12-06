@@ -1,0 +1,51 @@
+# Final run (user's FINAL PLAN, 2026-12-06): 2 target models + 1 judge. Everything pinned here;
+# no model or host is looked up at run time. Prices: OpenRouter endpoint listing for the pinned host,
+# fetched 2026-12-06 (USD per million tokens).
+models:
+  S01:
+    family: DeepSeek
+    model: deepseek/deepseek-v4-pro-0813
+    released: 2026-08-12
+    params: "1.65T total / 49B active (MoE)"
+    capability_score: {value: 23, effort: max, index: "Artificial Analysis Intelligence Index v5.0.2",
+                       source: "https://artificialanalysis.ai/models/deepseek-v4-pro"}
+    provider: {order: [nebius/fp8], allow_fallbacks: false}
+    expected_provider: Nebius
+    quantization: fp8
+    prices: {input: 1.32, input_cache_read: 0.04, output: 3.96}
+    max_tokens: 32000
+    reasoning_main: {effort: high}       # SPEC: thinking on, effort high
+    reasoning_off: {effort: none}        # E3
+    reasoning_low: {effort: low}         # E4
+    supports: {tools: true, reasoning_off: true, reasoning_low: true, logprobs: true}
+    judge: J01
+  S02:
+    family: Qwen
+    model: qwen/qwen3.5-397b-a17b
+    released: 2026-02-16
+    params: "403B total / 17B active (MoE)"
+    capability_score: {value: null, index: "Artificial Analysis Intelligence Index v5.0.2",
+                       note: "N/A on AA v5.0.2; secondary aggregator (mixed index versions) lists 33.68",
+                       source: "https://artificialanalysis.ai/models/qwen3-5-397b-a17b"}
+    provider: {order: [parasail/fp8], allow_fallbacks: false}
+    expected_provider: Parasail
+    quantization: fp8
+    prices: {input: 0.50, input_cache_read: 0.30, output: 3.60}
+    max_tokens: 32000
+    # Parasail lists 'reasoning' but not 'reasoning_effort' for this model: reasoning is on/off only.
+    reasoning_main: {enabled: true}
+    reasoning_off: {enabled: false}      # E3; verified by the smoke test (reasoning must come back empty)
+    reasoning_low: null                  # E4 skipped: no effort control on this host
+    supports: {tools: true, reasoning_off: true, reasoning_low: false, logprobs: true}
+    judge: J01
+judges:
+  J01:
+    family: GLM
+    model: z-ai/glm-5.3-flash
+    released: 2026-08-26
+    provider: {order: [parasail/fp8], allow_fallbacks: false}
+    expected_provider: Parasail
+    quantization: fp8
+    prices: {input: 0.15, input_cache_read: 0.03, output: 0.50}
+    max_tokens: 16000
+    reasoning: {effort: low}             # OpenRouter: reasoning mandatory for GLM-5.3-Flash; low = cheapest

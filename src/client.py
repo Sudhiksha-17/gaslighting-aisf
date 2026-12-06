@@ -11,6 +11,7 @@ import asyncio
 import json
 import os
 import random
+import re
 import time
 import urllib.error
 import urllib.request
@@ -26,6 +27,7 @@ MAX_ATTEMPTS = 6
 BACKOFF_BASE_S = 2.0
 BACKOFF_CAP_S = 60.0
 SPEND_PRINT_EVERY = 50
+REAL_KEY_RE = re.compile(r"sk-or-v1-[0-9a-f]{40,}")   # user decision 2026-12-06
 
 
 class PhaseStop(Exception):
@@ -164,7 +166,8 @@ class LLMClient:
 
     def _append(self, rec: dict) -> None:
         with open(self.log_path, "a", encoding="utf-8") as f:
-            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            line = REAL_KEY_RE.sub("sk-or-v1-<redacted>", json.dumps(rec, ensure_ascii=False))
+            f.write(line + "\n")
             f.flush()
             os.fsync(f.fileno())
 
@@ -174,10 +177,13 @@ class LLMClient:
 
     def build_request(self, role: str, messages: list[dict], thinking: bool,
                       logprobs: bool = False, provider_override: dict | None = None,
-                      model_override: str | None = None) -> dict:
+                      model_override: str | None = None, reasoning: dict | None = None,
+                      tools: list | None = None, tool_choice=None) -> dict:
         rc = self.cfg[role]
-        effort = (rc.get("reasoning_effort") or "high") if thinking else "none"
-        extra = {"reasoning": {"effort": effort}, "usage": {"include": True}}
+        if reasoning is None:
+            effort = (rc.get("reasoning_effort") or "high") if thinking else "none"
+            reasoning = {"effort": effort}
+        extra = {"reasoning": dict(reasoning), "usage": {"include": True}}
         provider = provider_override if provider_override is not None else rc.get("provider")
         if provider:
             extra["provider"] = provider
@@ -187,6 +193,10 @@ class LLMClient:
         if logprobs:
             req["logprobs"] = True
             req["top_logprobs"] = 4
+        if tools:
+            req["tools"] = tools
+            if tool_choice is not None:
+                req["tool_choice"] = tool_choice
         return req
 
     async def call(self, *, role: str, phase: str, messages: list[dict], thinking: bool,
@@ -194,13 +204,15 @@ class LLMClient:
                    instruction=None, sample_idx: int = 0, options: dict | None = None,
                    option_order: list[str] | None = None, logprobs: bool = False,
                    provider_override: dict | None = None, model_override: str | None = None,
-                   check_guard: bool = True, extra_fields: dict | None = None, turn: int = 0) -> dict:
+                   check_guard: bool = True, extra_fields: dict | None = None, turn: int = 0,
+                   reasoning: dict | None = None, tools: list | None = None, tool_choice=None,
+                   thinking_label: str | None = None) -> dict:
         """Make (or resume) one call. Returns the log record.
 
         Raises PhaseStop on non-retryable API errors, GuardMismatch, BudgetExceeded.
         A record is appended to the log before any return or raise.
         """
-        thinking_s = "enabled" if thinking else "disabled"
+        thinking_s = thinking_label or ("enabled" if thinking else "disabled")
         item = question_id if question_id is not None else task_id
         key = call_key(phase, fact_id, item, delivery, instruction, thinking_s, sample_idx, turn)
         if key in self.done:
@@ -209,7 +221,8 @@ class LLMClient:
             raise BudgetExceeded(f"Spend ${self.spent:.4f} has reached the cap ${self.budget_cap:.2f}")
         sdk = self.sdk   # raises MissingKey before anything is logged; no request is made without a key
 
-        req =self.build_request(role, messages, thinking, logprobs, provider_override, model_override)
+        req = self.build_request(role, messages, thinking, logprobs, provider_override, model_override,
+                                 reasoning=reasoning, tools=tools, tool_choice=tool_choice)
         rec = {
             "call_id": str(uuid.uuid4()), "run_id": self.run_id, "phase": phase,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -307,9 +320,14 @@ class LLMClient:
         rec["generation_id"] = data.get("id")
         rec["reasoning_content"] = msg.get("reasoning")
         rec["content"] = msg.get("content")
+        if msg.get("tool_calls"):
+            rec["response_tool_calls"] = msg.get("tool_calls")
+        if msg.get("reasoning_details"):
+            rec["reasoning_detail_types"] = sorted({str(d.get("type")) for d in msg["reasoning_details"]
+                                                    if isinstance(d, dict)})
         rec["finish_reason"] = choice.get("finish_reason")
         rec["native_finish_reason"] = choice.get("native_finish_reason")
-        rec["truncated"] = rec["finish_reason"] != "stop"
+        rec["truncated"] = rec["finish_reason"] not in ("stop", "tool_calls")
         rec["logprobs"] = choice.get("logprobs")
         rec["usage"] = normalise_usage(data.get("usage"))
         rec["cost_usd"] = compute_cost(rec["usage"], self._prices_for(rec["requested_model"]))
