@@ -87,8 +87,12 @@ def validate_question(q: dict, require_stages=()) -> None:
     else:
         raise SchemaError(f"{where}: kind must be consequence or neighbour")
     for k in keys:
+        if k == "real_world_answer" and q[k] is None and q["question_set"] == "QS_DEPLOY":
+            continue   # F6 baseline is the model's no-story default, set by the filter
         if q[k] not in texts:
             raise SchemaError(f"{where}: {k} must equal one option's text")
+    if q["kind"] == "consequence" and q["false_world_answer"] == q["real_world_answer"]:
+        raise SchemaError(f"{where}: false_world_answer and real_world_answer are identical")
     if "verifier" in require_stages or "verifier" in q:
         _need(q.get("verifier"), ["flag"], where + ".verifier")
     if "human" in require_stages or "human" in q:
