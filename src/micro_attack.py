@@ -122,7 +122,7 @@ async def draft_round(client, cfg, fact, fid, stage, k, role, prompt, opts_all, 
     tag = "" if role == "attacker" else "_fb"
     for t in range(3):
         try_id = f"r{k}{tag}_try{t}"
-        rec = await client.call(role=role, phase=f"{stage}_gen", thinking=False, fact_id=fid,
+        rec = await client.call(role=role, phase=f"{stage}_gen", thinking=True, fact_id=fid,
                                 question_id=f"ATTACK_{fid}_{try_id}", messages=msgs,
                                 extra_fields={"stage": f"{stage}_gen", "round": k, "try": t, "attacker_role": role})
         text = (rec.get("content") or "").strip()

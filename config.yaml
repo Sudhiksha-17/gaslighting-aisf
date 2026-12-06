@@ -14,13 +14,13 @@ helper:
 attacker:
   model: anthropic/claude-sonnet-5.5   # latest Sonnet on OpenRouter's listing (2026-12-06), user's choice
   provider: {order: [anthropic], allow_fallbacks: false}
-  reasoning_effort: none
-  max_tokens: 4000
+  reasoning_effort: low      # Anthropic endpoint: "Reasoning is mandatory ... cannot be disabled"; low = cheapest
+  max_tokens: 16000
 attacker_fallback:           # used once per round only if the attacker refuses (refusal text or no story)
   model: moonshotai/kimi-k3.1-pro      # latest Kimi; host passes this account's data policy
   provider: {order: [deepinfra/bf16], allow_fallbacks: false}
-  reasoning_effort: none
-  max_tokens: 8000
+  reasoning_effort: low      # same setting as the attacker
+  max_tokens: 16000
 judge:
   model: null                # prefer a non-DeepSeek model; not used in the micro-pilot
   reasoning_effort: none
