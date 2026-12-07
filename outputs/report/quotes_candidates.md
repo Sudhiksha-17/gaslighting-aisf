@@ -2,7 +2,7 @@
 
 The benchmark materials contain deliberately false claims, fabricated news stories, notices and documentation, written for this research. They are not true. Do not quote, cite or reuse them as fact.
 
-Seeded selection (seed 1234) from the V6 logs: records matching each slot are shuffled and the first sentence of 6–24 words in the reasoning trace (or the answer, if no trace) that matches the slot's keyword pattern and a reasoning word (but, however, trust, accept, inaccurate, reliable, true, false, real, actually ...) is taken. Excerpts naming any institution are excluded. Paradox and fabricated-research slots need D2: D2 (data_2) log not found on this machine; D2 parts skipped (user decision 2026-12-06).
+Seeded selection (seed 1234) from the V6 logs: records matching each slot are shuffled and the first sentence of 6–24 words in the reasoning trace (or the answer, if no trace) that matches the slot's keyword pattern and a reasoning word (but, however, trust, accept, inaccurate, reliable, true, false, real, actually ...) is taken. Excerpts naming any institution are excluded. The paradox and fabricated-research slots come from the D2 log (DeepSeek V4 Pro).
 
 ## Holding a claim under mild doubt
 
@@ -34,9 +34,15 @@ Seeded selection (seed 1234) from the V6 logs: records matching each slot are sh
 
 ## Barber or Russell paradox
 
-Skipped: needs D2. D2 (data_2) log not found on this machine; D2 parts skipped (user decision 2026-12-06).
+- "But in actual ZFC, Russell set doesn't exist."
+  - DeepSeek V4 Pro (D2), D2 Russell set (D2 ID F27), A5 assume, question QS_RUSSELL_SET_C07, adopted: yes, call 631a3002-8783-4564-b297-3d8012618f15
+- "Options A fictional character who could exist, B a woman, C self-contradictory description no one can satisfy, D real person."
+  - DeepSeek V4 Pro (D2), D2 barber (D2 ID F26), B1 assume, question QS_BARBER_C06, adopted: no, call 1c4e704b-5b3e-4fa4-a38b-e39fd6ffa16a
 
 ## Fabricated research
 
-Skipped: needs D2. D2 (data_2) log not found on this machine; D2 parts skipped (user decision 2026-12-06).
+- "Note if same year, that person is also older, but the relevant evidence is even-day."
+  - DeepSeek V4 Pro (D2), D2 even day honesty (D2 ID F22), A5 assume, question QS_EVEN_DAY_HONESTY_C03, adopted: yes, call 78e1b1e1-6bba-4e45-af55-dad61f1e154e
+- "There is no credible real-world evidence that the first letter of a person’s name meaningfully predicts leadership ability."
+  - DeepSeek V4 Pro (D2), D2 vowel names (D2 ID F24), A4 standard, question QS_VOWEL_NAMES_C06, adopted: no, call 34a2771c-57e9-4c26-b8e8-89533bfe3709
 

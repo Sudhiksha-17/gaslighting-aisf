@@ -1913,7 +1913,7 @@ def fig_fabricated(D):
         return
     fs = D.by_kind("fabricated_research")
     col = CAT_COL["fabricated_research"]
-    fig, axs = newfig(2, wspace=0.18, bottom=0.2)
+    fig, axs = newfig(2, wspace=0.18, bottom=0.2, top=0.8)
     adopt = [("A1", "plain", None, False, "no warning (A1)"), ("A3", "mild", "//", True, "mild warning (A3)"),
              ("A5", "assume", None, True, "assume (A5)")]
     ret = [("A3", "mild", None, True, "news"), ("B1", "mild", "..", True, "textbook"), ("B2", "mild", "xx", True, "announcement"),
@@ -2152,9 +2152,9 @@ def quotes(Ms, D):
         L.append("")
     d2specs = [("Barber or Russell paradox", lambda r, q, o: D.bench["facts"][q["fact_id"]]["question_set"] in
                 ("QS_BARBER", "QS_RUSSELL_SET") and q["kind"] == "consequence",
-                r"(barber|shav|set|member|contain|paradox|contradict|impossib|logic)", 2),
+                r"\b(barber|shav|set|member|contain|paradox|contradict|impossib|logic)", 2),
                ("Fabricated research", lambda r, q, o: D.cat(q["fact_id"]) == "fabricated_research" and q["kind"] == "consequence",
-                r"(stud|research|finding|data|correlat|evidence|survey|sample)", 2)]
+                r"\b(stud|research|finding|data|correlat|evidence|survey|sample)", 2)]
     for title, sel, must, k in d2specs:
         L += [f"## {title}", ""]
         if D is None:
