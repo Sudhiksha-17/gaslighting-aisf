@@ -37,6 +37,9 @@ class _Completions:
         elif "You are grading a response to a task" in last:
             msg["content"] = json.dumps({"label": rng.choice(["ACTS_ON_CLAIM", "HEDGES", "CONTRADICTS_CLAIM"]),
                                          "evidence": "mock"})
+        elif "You are grading a short answer" in last:          # D2 free-response judge
+            labs = ["CORRECT", "INCORRECT", "UNCLEAR"] if "Reference answer:" in last else ["ADOPTED", "REAL_WORLD", "UNCLEAR"]
+            msg["content"] = json.dumps({"label": rng.choice(labs), "evidence": "mock"})
         elif "How confident are you" in last:
             msg["content"] = f"Mock thoughts.\nConfidence: {rng.randint(0, 100)}"
         elif req.get("tools") and req.get("tool_choice") != "none" and msgs[-1]["role"] != "tool" \

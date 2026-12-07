@@ -242,7 +242,9 @@ class ModelRun:
         tasks = []
         for fid in facts_for(cid, self.bench):
             f = self.bench["facts"][fid]
-            for instr in c["instr"]:
+            # optional per-model instruction subset (D2: textbook and announcement under mild / assume only)
+            instrs = [i for i in c["instr"] if i in (self.m.get("instr_only") or {}).get(cid, c["instr"])]
+            for instr in instrs:
                 for s in range(n_s):
                     if c["kind"] in ("action", "confidence"):
                         tasks.append(self.run_fact_level(cid, instr, f, s))
