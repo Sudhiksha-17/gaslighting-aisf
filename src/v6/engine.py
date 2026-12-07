@@ -336,9 +336,19 @@ class ModelRun:
         turn = 0
         while True:
             force_final = len(log) >= tcfg["max_calls"]
-            rec = await self.mc(cid, instr, f, q, s, messages=msgs, order=order, turn=turn,
-                                tools=[V6_RUN_PYTHON_TOOL], tool_choice="none" if force_final else "auto",
-                                tool_calls=list(log), scored=False)
+            try:
+                rec = await self.mc(cid, instr, f, q, s, messages=msgs, order=order, turn=turn,
+                                    tools=[V6_RUN_PYTHON_TOOL], tool_choice="none" if force_final else "auto",
+                                    tool_calls=list(log), scored=False)
+            except PhaseStop as e:
+                # User decision 2026-12-06: a forced final turn (tool_choice "none") that the pinned host cannot
+                # serve (OpenRouter 404, removed by tool compatibility) makes this question-sample unscorable; it
+                # is dropped instead of stopping the model's run. Any other stop still stops the run.
+                if force_final and "No endpoints found" in str(e) and "Tool Compatibility" in str(e):
+                    self.stop_reason = None
+                    return {"error": f"dropped: forced final tool turn unsupported by host ({e})"[:500],
+                            "dropped": True}
+                raise
             if rec.get("error"):
                 return rec
             calls = rec.get("response_tool_calls") or []

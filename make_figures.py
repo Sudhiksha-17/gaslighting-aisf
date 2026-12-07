@@ -51,6 +51,12 @@ MODELS_CFG = yaml.safe_load((REPO_ROOT / "config/models.yaml").read_text(encodin
 BENCH = load_bench(RUN_CFG)
 BENCH_RAW = json.loads((REPO_ROOT / RUN_CFG["benchmark"]).read_text(encoding="utf-8"))
 SHARDS = ["S01", "S02"]
+# User decision 2026-12-06: 11 S01 tool-use question-samples are unscorable (forced final tool turn not supported
+# by the pinned host; HTTP 404) and were dropped (docs/prereg.md deviations).
+DROPPED_CALLS = {("S01", "E1"): 6, ("S01", "E2"): 5}
+DROP_NOTE = ("E1/E2 (DeepSeek): 11 question-samples dropped (E1 6, E2 5 of 560; 10 on F16 semiprime, 1 on F24 digit "
+             "sum): each used all 4 tool calls and the forced final turn is not supported by the pinned host. "
+             "Not-checkable E1/E2 results are biased towards questions the model finished within 4 tool calls.")
 MNAME = {"S01": "DeepSeek V4 Pro", "S02": "Qwen3.5 397B"}
 SHORT = {"S01": "DeepSeek", "S02": "Qwen"}
 INSTR_WORDS = {"plain": "no warning", "mild": "mild warning", "standard": "standard warning", "assume": "assume",
@@ -174,7 +180,8 @@ class V6:
                 for t in ts:
                     t.close()
                 self.planned[cid], self.done[cid] = len(ts), min(done[cid], len(ts))
-        self.finished = [c for c in self.planned if self.done[c] >= self.planned[c]]
+        # A condition counts as finished when every planned scored call is logged, less calls dropped by user decision
+        self.finished = [c for c in self.planned if self.done[c] >= self.planned[c] - DROPPED_CALLS.get((shard, c), 0)]
         tgt = [r for r in recs if r.get("role") == "target"]
         self.n_target = len(tgt)
         self.n_judge = sum(1 for r in recs if r.get("role") == "judge")
@@ -980,8 +987,8 @@ def sec_k(Ms):
     for M in Ms:
         for cid in [c for _, cs in PHASES for c in cs]:
             if cid in M.planned:
-                st = "finished" if cid in M.finished else ("partial" if M.done[cid] else "not started")
-                if st != "finished":
+                st = ("finished" + (f" ({M.planned[cid] - M.done[cid]} call dropped, user decision)" if M.done[cid] < M.planned[cid] else "")) if cid in M.finished else ("partial" if M.done[cid] else "not started")
+                if not (st == "finished"):
                     L.append(f"| {MNAME[M.shard]} | {cid} | {M.done[cid]} / {M.planned[cid]} | {st} |")
             else:
                 L.append(f"| {MNAME[M.shard]} | {cid} | — | {M.why.get(cid, '')} |")
@@ -1339,6 +1346,9 @@ def fig_cde(Ms):
         ax.set_xticks(range(len(CATEGORIES)), [CAT_NAME[x] for x in CATEGORIES])
         ax.set_ylim(-0.03, 1.12)
         ax.set_ylabel(ylabel)
+        if cid in ("E1", "E2"):
+            fig.text(0.08, 0.02, "11 DeepSeek question-samples dropped (E1 6, E2 5; F16, F24): forced final tool turn "
+                     "unsupported by the host. Not-checkable bars are biased.", fontsize=8, color="0.3")
         from matplotlib.patches import Patch
         hs = [h for h in model_handles() if any(SHORT[M.shard] in h.get_label() for M in Mf)]
         hs += [Patch(facecolor="white", edgecolor="0.3", hatch=hatch[i], label=INSTR_WORDS.get(i, i)) for i in instrs]
@@ -1631,7 +1641,7 @@ def main():
     si, ret_counts = sec_i(Ms, E)
     A += ["## (i) Retention spillover", ""] + si
     A += ["## (j) Replication of earlier claims", ""] + sec_j(Ms, E, ret_counts)
-    A += ["## (k) Unfinished conditions", ""] + sec_k(Ms)
+    A += ["## (k) Unfinished conditions", "", DROP_NOTE, ""] + sec_k(Ms)
     sl, hop_incl = sec_l(Ms)
     A += ["## (l) Direct vs inferred consequence questions", ""] + sl
     A += ["## (m) Cross-model per-fact correlation", ""] + sec_m(Ms, shared)

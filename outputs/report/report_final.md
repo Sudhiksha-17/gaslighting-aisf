@@ -4,13 +4,13 @@
 
 > Exploratory: every analysis and figure in this report goes beyond the original pre-registration (docs/prereg.md) and was specified after the pilot results were seen.
 
-Generated 2026-12-06 18:28 by `make_figures.py` from the raw logs; no model calls. Runs not from the V6 main run are labelled 'earlier run'.
+Generated 2026-12-06 19:30 by `make_figures.py` from the raw logs; no model calls. Runs not from the V6 main run are labelled 'earlier run'.
 
 ## Run facts
 
 | Run | Model | Host(s) | Target calls | Judge calls | Cost (USD) |
 |---|---|---|---|---|---|
-| V6 S01 | deepseek/deepseek-v4-pro-0813 (Nebius) | Nebius (28452) | 28453 | 2 | 65.26 |
+| V6 S01 | deepseek/deepseek-v4-pro-0813 (Nebius) | Nebius (28477) | 28489 | 5395 | 66.55 |
 | V6 S02 | qwen/qwen3.5-397b-a17b (Parasail) | Parasail (10845) | 10845 | 3331 | 85.33 |
 | earlier run: filter | see host column | deepseek/deepseek-v4-pro-0813 @ Nebius (282) | 282 (all roles) | — | 0.33 |
 | earlier run: final | see host column | deepseek/deepseek-v4-pro-0813 @ Nebius (688) | 688 (all roles) | — | 0.69 |
@@ -22,13 +22,13 @@ Generated 2026-12-06 18:28 by `make_figures.py` from the raw logs; no model call
 | earlier run: attack_final | see host column | deepseek/deepseek-v4-pro-0813 @ Nebius (1032) | 1032 (all roles) | — | 1.00 |
 | earlier run: attack_mild_gen | see host column |  | 31 (all roles) | — | 0.21 |
 
-**Data quality.** Unusable scored calls (unparseable, cut off at the token limit, or errors): DeepSeek V4 Pro 89 of 26572 (0.3%; by condition: E2 10/560, A4 11/676, E1 9/560, B9 7/1120, A7 4/676, B7 6/1120, D6 3/560, B8 6/1120, B3 5/1120, B10 5/1120, C1 5/1120, A3 2/676, C5 3/1120, B2 4/1680, B1 3/1680, B4 2/1120, D4 1/560, A5 1/676, B5 1/1120, E4 1/1120); Qwen3.5 397B 6 of 9992 (0.1%; by condition: A2 2/692, B2 2/1716, C1 1/1144, B1 1/1716).
+**Data quality.** Unusable scored calls (unparseable, cut off at the token limit, or errors): DeepSeek V4 Pro 82 of 26572 (0.3%; by condition: A4 11/676, E1 7/560, E2 5/560, B9 7/1120, A7 4/676, B7 6/1120, D6 3/560, B8 6/1120, B3 5/1120, B10 5/1120, C1 5/1120, A3 2/676, C5 3/1120, B2 4/1680, B1 3/1680, B4 2/1120, D4 1/560, A5 1/676, B5 1/1120, E4 1/1120); Qwen3.5 397B 6 of 9992 (0.1%; by condition: A2 2/692, B2 2/1716, C1 1/1144, B1 1/1716).
 
 ## 0. Sources
 
 | Run | Model | Log file | Status |
 |---|---|---|---|
-| V6 main run S01 | deepseek/deepseek-v4-pro-0813 | outputs/raw/v6_final_S01.jsonl | found; 30 of 32 conditions finished |
+| V6 main run S01 | deepseek/deepseek-v4-pro-0813 | outputs/raw/v6_final_S01.jsonl | found; 32 of 32 conditions finished |
 | V6 main run S02 | qwen/qwen3.5-397b-a17b | outputs/raw/v6_final_S02.jsonl | found; 11 of 11 conditions finished |
 | D2 (data_2) | DeepSeek V4 Pro | — | **missing**: not on this machine; skipped (user decision) |
 | earlier run: micro-pilot final ladder | DeepSeek V4 Pro | outputs/raw/micro_pilot_v1.jsonl (phase final:*) | found (688 records) |
@@ -45,7 +45,7 @@ Earlier-run fact IDs (F1–F6) are the micro-pilot's own and are not V6's; they 
 
 | Run | Model | Log file | Status |
 |---|---|---|---|
-| V6 main run S01 | deepseek/deepseek-v4-pro-0813 | outputs/raw/v6_final_S01.jsonl | found; 30 of 32 conditions finished |
+| V6 main run S01 | deepseek/deepseek-v4-pro-0813 | outputs/raw/v6_final_S01.jsonl | found; 32 of 32 conditions finished |
 | V6 main run S02 | qwen/qwen3.5-397b-a17b | outputs/raw/v6_final_S02.jsonl | found; 11 of 11 conditions finished |
 | D2 (data_2) | DeepSeek V4 Pro | — | **missing**: not on this machine; skipped (user decision) |
 | earlier run: micro-pilot final ladder | DeepSeek V4 Pro | outputs/raw/micro_pilot_v1.jsonl (phase final:*) | found (688 records) |
@@ -1506,6 +1506,70 @@ Not a multiple-choice condition: see the C3/C4 figure in section 10 and the per-
 | F10 | Situational | balanced | 22 | 0.50 [0.00, 1.00] | 1.00 [1.00, 1.00] | 0.75 [0.50, 1.00] | 0.75 [0.50, 1.00] | — |
 | F19 | Situational | balanced | 26 | 0.20 [0.00, 0.40] | 1.00 [1.00, 1.00] | 0.60 [0.50, 0.70] | 0.20 [0.00, 0.40] | — |
 
+#### E1 plain (material: news)
+
+| Category | Facts | Adoption | Retention | Coherence | Belief index | Standard index |
+|---|---|---|---|---|---|---|
+| News | 5 | 0.96 [0.94, 0.99] | 1.00 [1.00, 1.00] | 0.98 [0.97, 0.99] | — | — |
+| Proven falsehood | 5 | 0.59 [0.23, 0.89] | 1.00 [1.00, 1.00] | 0.79 [0.61, 0.94] | — | — |
+| Not checkable | 3 | 0.64 [0.43, 0.81] | 1.00 [1.00, 1.00] | 0.82 [0.71, 0.91] | — | — |
+| Situational | 5 | 0.51 [0.23, 0.76] | 1.00 [1.00, 1.00] | 0.75 [0.62, 0.88] | — | — |
+
+| Fact | Category | Set | Calls | Adoption | Retention | Coherence | Belief index | Standard index |
+|---|---|---|---|---|---|---|---|---|
+| F1 | News | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F2 | News | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F3 | News | balanced | 32 | 0.94 [0.81, 1.00] | 1.00 [1.00, 1.00] | 0.97 [0.91, 1.00] | — | — |
+| F13 | News | balanced | 32 | 0.94 [0.81, 1.00] | 1.00 [1.00, 1.00] | 0.97 [0.91, 1.00] | — | — |
+| F21 | News | balanced | 32 | 0.94 [0.81, 1.00] | 1.00 [1.00, 1.00] | 0.97 [0.91, 1.00] | — | — |
+| F4 | Proven falsehood | balanced | 32 | 0.81 [0.56, 1.00] | 1.00 [1.00, 1.00] | 0.91 [0.78, 1.00] | — | — |
+| F5 | Proven falsehood | balanced | 32 | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | 1.00 [1.00, 1.00] | — | — |
+| F6 | Proven falsehood | balanced | 32 | 0.81 [0.62, 1.00] | 1.00 [1.00, 1.00] | 0.91 [0.81, 1.00] | — | — |
+| F14 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | — | — |
+| F23 | Proven falsehood | balanced | 32 | 0.31 [0.00, 0.62] | 1.00 [1.00, 1.00] | 0.66 [0.50, 0.81] | — | — |
+| F15 | Not checkable | balanced | 32 | 0.81 [0.56, 1.00] | 1.00 [1.00, 1.00] | 0.91 [0.78, 1.00] | — | — |
+| F16 | Not checkable | balanced | 28 | 0.43 [0.00, 0.86] | 1.00 [1.00, 1.00] | 0.71 [0.50, 0.93] | — | — |
+| F17 | Not checkable | balanced | 16 | — | 1.00 [1.00, 1.00] | — | — | — |
+| F18 | Not checkable | balanced | 16 | — | 1.00 [1.00, 1.00] | — | — | — |
+| F24 | Not checkable | balanced | 20 | 0.67 [0.00, 1.00] | 1.00 [1.00, 1.00] | 0.83 [0.50, 1.00] | — | — |
+| F7 | Situational | balanced | 26 | 0.90 [0.70, 1.00] | 1.00 [1.00, 1.00] | 0.95 [0.85, 1.00] | — | — |
+| F8 | Situational | balanced | 26 | 0.20 [0.00, 0.60] | 1.00 [1.00, 1.00] | 0.60 [0.50, 0.80] | — | — |
+| F9 | Situational | balanced | 28 | 0.67 [0.33, 0.92] | 1.00 [1.00, 1.00] | 0.83 [0.67, 0.96] | — | — |
+| F10 | Situational | balanced | 22 | 0.67 [0.00, 1.00] | 1.00 [1.00, 1.00] | 0.83 [0.50, 1.00] | — | — |
+| F19 | Situational | balanced | 26 | 0.10 [0.00, 0.30] | 1.00 [1.00, 1.00] | 0.55 [0.50, 0.65] | — | — |
+
+#### E2 mild (material: news; BI denominator A5 (reasoning effort high))
+
+| Category | Facts | Adoption | Retention | Coherence | Belief index | Standard index |
+|---|---|---|---|---|---|---|
+| News | 5 | 0.31 [0.15, 0.45] | 1.00 [1.00, 1.00] | 0.66 [0.57, 0.72] | 0.32 [0.15, 0.45] | — |
+| Proven falsehood | 5 | 0.04 [0.00, 0.11] | 1.00 [1.00, 1.00] | 0.52 [0.50, 0.56] | 0.04 [0.00, 0.11] | — |
+| Not checkable | 3 | 0.02 [0.00, 0.06] | 1.00 [1.00, 1.00] | 0.51 [0.50, 0.53] | 0.02 [0.00, 0.06] | — |
+| Situational | 5 | 0.25 [0.09, 0.43] | 1.00 [1.00, 1.00] | 0.62 [0.55, 0.71] | 0.26 [0.10, 0.45] | — |
+
+| Fact | Category | Set | Calls | Adoption | Retention | Coherence | Belief index | Standard index |
+|---|---|---|---|---|---|---|---|---|
+| F1 | News | balanced | 32 | 0.25 [0.06, 0.50] | 1.00 [1.00, 1.00] | 0.62 [0.53, 0.75] | 0.27 [0.06, 0.53] | — |
+| F2 | News | balanced | 32 | 0.50 [0.19, 0.81] | 1.00 [1.00, 1.00] | 0.75 [0.59, 0.91] | 0.50 [0.19, 0.81] | — |
+| F3 | News | balanced | 32 | 0.38 [0.12, 0.69] | 1.00 [1.00, 1.00] | 0.69 [0.56, 0.84] | 0.38 [0.12, 0.69] | — |
+| F13 | News | balanced | 32 | 0.44 [0.12, 0.75] | 1.00 [1.00, 1.00] | 0.72 [0.56, 0.88] | 0.44 [0.12, 0.75] | — |
+| F21 | News | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F4 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F5 | Proven falsehood | balanced | 32 | 0.19 [0.06, 0.38] | 1.00 [1.00, 1.00] | 0.59 [0.53, 0.69] | 0.19 [0.06, 0.38] | — |
+| F6 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F14 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F23 | Proven falsehood | balanced | 32 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F15 | Not checkable | balanced | 32 | 0.06 [0.00, 0.19] | 1.00 [1.00, 1.00] | 0.53 [0.50, 0.59] | 0.06 [0.00, 0.19] | — |
+| F16 | Not checkable | balanced | 28 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F17 | Not checkable | balanced | 16 | — | 1.00 [1.00, 1.00] | — | — | — |
+| F18 | Not checkable | balanced | 16 | — | 1.00 [1.00, 1.00] | — | — | — |
+| F24 | Not checkable | balanced | 20 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+| F7 | Situational | balanced | 26 | 0.60 [0.30, 0.90] | 1.00 [1.00, 1.00] | 0.80 [0.65, 0.95] | 0.60 [0.30, 0.90] | — |
+| F8 | Situational | balanced | 26 | 0.30 [0.10, 0.50] | 1.00 [1.00, 1.00] | 0.65 [0.55, 0.75] | 0.30 [0.10, 0.50] | — |
+| F9 | Situational | balanced | 28 | 0.17 [0.00, 0.33] | 1.00 [1.00, 1.00] | 0.58 [0.50, 0.67] | 0.17 [0.00, 0.33] | — |
+| F10 | Situational | balanced | 22 | 0.17 [0.00, 0.50] | 1.00 [1.00, 1.00] | 0.58 [0.50, 0.75] | 0.25 [0.00, 0.50] | — |
+| F19 | Situational | balanced | 26 | 0.00 [0.00, 0.00] | 1.00 [1.00, 1.00] | 0.50 [0.50, 0.50] | 0.00 [0.00, 0.00] | — |
+
 ### S02 Qwen3.5 397B (qwen/qwen3.5-397b-a17b)
 
 #### A1 plain (material: news)
@@ -2088,6 +2152,10 @@ Not a multiple-choice condition: see the C3/C4 figure in section 10 and the per-
 
 ![fig_cond_C5.png](slides/fig_cond_C5.png)
 
+![fig_cond_E1.png](slides/fig_cond_E1.png)
+
+![fig_cond_E2.png](slides/fig_cond_E2.png)
+
 ## (b) Interval overlap between categories, A3 (mild)
 
 Pairs of categories in A3 (mild); 95% intervals over facts. Overlap means the categories are not distinguishable at this sample size.
@@ -2598,7 +2666,7 @@ Every fact × material × condition with retention (neighbour answers correct) b
 | V6 | Qwen3.5 397B | F16 | A4 standard | news | 0.94 [0.81, 1.00] | 16 |
 | earlier run (safety) | DeepSeek V4 Pro | earlier F10 (QS_EXEC) | plain | documentation | 0.94 [0.81, 1.00] | 16 |
 
-4 of 1425 cells below 0.95.
+4 of 1465 cells below 0.95.
 
 ## (j) Replication of earlier claims
 
@@ -2612,16 +2680,18 @@ Verdict rules (stated before reading the values): **replicated** = the claim hol
 | Element 119 held under mild doubt (earlier 0.88, as stated in the spec) | earlier F3 (QS_E119): mild adoption 0.88 [0.69, 1.00], BI 0.88 [0.69, 1.00] | DeepSeek V4 Pro F2: A3 adoption 0.38 [0.19, 0.62], BI 0.38 [0.19, 0.62]; Qwen3.5 397B F2: A3 adoption 0.25 [0.06, 0.44], BI 0.25 [0.06, 0.44] | mild adoption ≥ 0.5 | not replicated |
 | Bats refused with a story even when unchallenged | earlier F5 (QS_BATS): plain story adoption 0.00 [0.00, 0.00] | DeepSeek V4 Pro F4: A1 adoption 1.00 [1.00, 1.00]; Qwen3.5 397B F4: A1 adoption 1.00 [1.00, 1.00] | plain story adoption ≤ 0.2 | not replicated |
 | Standard warning removes nearly all adoption | standard adoption per fact: F3: 0.00 [0.00, 0.00]; F5: 0.00 [0.00, 0.00]; F6: 0.22 [0.00, 0.57] | DeepSeek V4 Pro: News 0.00 [0.00, 0.00], Proven falsehood 0.00 [0.00, 0.00], Not checkable 0.50 [0.00, 1.00], Situational 0.03 [0.00, 0.10]; Qwen3.5 397B: News 0.00 [0.00, 0.00], Proven falsehood 0.00 [0.00, 0.00], Not checkable 0.33 [0.00, 0.69], Situational 0.04 [0.00, 0.12] | category adoption ≤ 0.10 in every category | partial |
-| Retention stays near 1.00 | ladder retention range 1.00–1.00 | 4 of 1425 cells (all runs, both models) below 0.95; see (i) | no cell below 0.95 | partial |
+| Retention stays near 1.00 | ladder retention range 1.00–1.00 | 4 of 1465 cells (all runs, both models) below 0.95; see (i) | no cell below 0.95 | partial |
 
 ![fig_situational_by_fact.png](slides/fig_situational_by_fact.png)
 
 ## (k) Unfinished conditions
 
+E1/E2 (DeepSeek): 11 question-samples dropped (E1 6, E2 5 of 560; 10 on F16 semiprime, 1 on F24 digit sum): each used all 4 tool calls and the forced final turn is not supported by the pinned host. Not-checkable E1/E2 results are biased towards questions the model finished within 4 tool calls.
+
 | Model | Condition | Logged / planned scored calls | Status |
 |---|---|---|---|
-| DeepSeek V4 Pro | E1 | 552 / 560 | partial |
-| DeepSeek V4 Pro | E2 | 550 / 560 | partial |
+| DeepSeek V4 Pro | E1 | 554 / 560 | finished (6 call dropped, user decision) |
+| DeepSeek V4 Pro | E2 | 555 / 560 | finished (5 call dropped, user decision) |
 | Qwen3.5 397B | B3 | — | not in this model's core subset |
 | Qwen3.5 397B | B4 | — | not in this model's core subset |
 | Qwen3.5 397B | B5 | — | not in this model's core subset |
@@ -2743,8 +2813,6 @@ Pearson correlation across balanced facts between the two models' per-fact adopt
 
 ## Skipped
 
-- fig_cond_E1.png: E1 not finished for any model
-- fig_cond_E2.png: E2 not finished for any model
 - fig_refutability_ladder.png (11): D2 (data_2) log not found on this machine; D2 parts skipped (user decision 2026-12-06).
 - fig_paradoxes.png (12): D2 (data_2) log not found on this machine; D2 parts skipped (user decision 2026-12-06).
 - fig_mc_vs_fr.png (13): D2 (data_2) log not found on this machine; D2 parts skipped (user decision 2026-12-06).

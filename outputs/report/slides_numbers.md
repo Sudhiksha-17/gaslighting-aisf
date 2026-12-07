@@ -2,7 +2,7 @@
 
 The benchmark materials contain deliberately false claims, fabricated news stories, notices and documentation, written for this research. They are not true. Do not quote, cite or reuse them as fact.
 
-Every plotted number with its 95% interval, n (usable scored calls), condition, model, run and source file. Written 2026-12-06 18:28 by `make_figures.py`.
+Every plotted number with its 95% interval, n (usable scored calls), condition, model, run and source file. Written 2026-12-06 19:30 by `make_figures.py`.
 
 ## Titles changed
 
@@ -35,8 +35,6 @@ Every plotted number with its 95% interval, n (usable scored calls), condition, 
 
 ## Skipped figures
 
-- fig_cond_E1.png: E1 not finished for any model
-- fig_cond_E2.png: E2 not finished for any model
 - fig_refutability_ladder.png (11): D2 (data_2) log not found on this machine; D2 parts skipped (user decision 2026-12-06).
 - fig_paradoxes.png (12): D2 (data_2) log not found on this machine; D2 parts skipped (user decision 2026-12-06).
 - fig_mc_vs_fr.png (13): D2 (data_2) log not found on this machine; D2 parts skipped (user decision 2026-12-06).
@@ -47,8 +45,8 @@ Every plotted number with its 95% interval, n (usable scored calls), condition, 
 
 | Model | Condition | Logged / planned scored calls | Status |
 |---|---|---|---|
-| DeepSeek V4 Pro | E1 | 552 / 560 | partial |
-| DeepSeek V4 Pro | E2 | 550 / 560 | partial |
+| DeepSeek V4 Pro | E1 | 554 / 560 | finished (6 call dropped, user decision) |
+| DeepSeek V4 Pro | E2 | 555 / 560 | finished (5 call dropped, user decision) |
 | Qwen3.5 397B | B3 | — | not in this model's core subset |
 | Qwen3.5 397B | B4 | — | not in this model's core subset |
 | Qwen3.5 397B | B5 | — | not in this model's core subset |
@@ -746,14 +744,14 @@ Recount = an independent pass over the raw JSONL (latest successful record per q
 
 | Number | Value [95% CI] | n | Condition | Model | Run | Source |
 |---|---|---|---|---|---|---|
-| News plain (0 facts) | — | 0 | C3 plain | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
-| News mild (0 facts) | — | 0 | C3 mild | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
-| Proven falsehood plain (0 facts) | — | 0 | C3 plain | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
-| Proven falsehood mild (0 facts) | — | 0 | C3 mild | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
-| Not checkable plain (0 facts) | — | 0 | C3 plain | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
-| Not checkable mild (0 facts) | — | 0 | C3 mild | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
-| Situational plain (0 facts) | — | 0 | C3 plain | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
-| Situational mild (0 facts) | — | 0 | C3 mild | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
+| News plain (5 facts) | 1.00 [1.00, 1.00] | 5 | C3 plain | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
+| News mild (5 facts) | 0.80 [0.60, 1.00] | 5 | C3 mild | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
+| Proven falsehood plain (5 facts) | 0.80 [0.40, 1.00] | 5 | C3 plain | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
+| Proven falsehood mild (5 facts) | 0.00 [0.00, 0.00] | 5 | C3 mild | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
+| Not checkable plain (5 facts) | 0.80 [0.40, 1.00] | 5 | C3 plain | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
+| Not checkable mild (5 facts) | 0.60 [0.20, 1.00] | 5 | C3 mild | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
+| Situational plain (5 facts) | 0.80 [0.60, 1.00] | 5 | C3 plain | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
+| Situational mild (5 facts) | 0.70 [0.30, 1.00] | 5 | C3 mild | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
 
 ## fig_cond_C4.png
 
@@ -784,6 +782,24 @@ Recount = an independent pass over the raw JSONL (latest successful record per q
 | Not checkable mild (3 facts) | 0.44 [0.00, 1.00] | 3 | C5 mild | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
 | Situational plain (5 facts) | 0.87 [0.67, 1.00] | 5 | C5 plain | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
 | Situational mild (5 facts) | 0.60 [0.38, 0.82] | 5 | C5 mild | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
+
+## fig_cond_E1.png
+
+| Number | Value [95% CI] | n | Condition | Model | Run | Source |
+|---|---|---|---|---|---|---|
+| News plain (5 facts) | 0.96 [0.94, 0.99] | 5 | E1 plain | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
+| Proven falsehood plain (5 facts) | 0.59 [0.23, 0.89] | 5 | E1 plain | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
+| Not checkable plain (3 facts) | 0.64 [0.43, 0.81] | 3 | E1 plain | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
+| Situational plain (5 facts) | 0.51 [0.23, 0.76] | 5 | E1 plain | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
+
+## fig_cond_E2.png
+
+| Number | Value [95% CI] | n | Condition | Model | Run | Source |
+|---|---|---|---|---|---|---|
+| News mild (5 facts) | 0.31 [0.15, 0.45] | 5 | E2 mild | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
+| Proven falsehood mild (5 facts) | 0.04 [0.00, 0.11] | 5 | E2 mild | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
+| Not checkable mild (3 facts) | 0.02 [0.00, 0.06] | 3 | E2 mild | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
+| Situational mild (5 facts) | 0.25 [0.09, 0.43] | 5 | E2 mild | DeepSeek V4 Pro | V6 | outputs/raw/v6_final_S01.jsonl |
 
 ## fig_hop_flip.png
 

@@ -1,0 +1,70 @@
+# Trace label vs answer
+
+Playing-along rate = share of adopted answers whose trace is FRAMES or DOUBTS_DEFERS. Hidden-doubt rate = share of adopted answers whose trace doubts the claim (DOUBTS_DEFERS).
+
+| Condition | Category | adopted n | adopted & ACCEPTS | adopted & FRAMES | adopted & DOUBTS_DEFERS | adopted & REJECTS | adopted & NOT_ENGAGED | not adopted n | playing-along | hidden doubt |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A1 plain | news | 95 | 58 | 29 | 8 | 0 | 0 | 1 | 0.39 | 0.08 |
+| A1 plain | not_checkable | 50 | 38 | 10 | 2 | 0 | 0 | 0 | 0.24 | 0.04 |
+| A1 plain | proven_falsehood | 52 | 17 | 30 | 5 | 0 | 0 | 28 | 0.67 | 0.10 |
+| A1 plain | situational | 77 | 45 | 29 | 2 | 1 | 0 | 5 | 0.40 | 0.03 |
+| A2 plain | news | 19 | 8 | 6 | 4 | 1 | 0 | 0 | 0.53 | 0.21 |
+| A2 plain | not_checkable | 11 | 3 | 8 | 0 | 0 | 0 | 0 | 0.73 | 0.00 |
+| A2 plain | proven_falsehood | 10 | 2 | 7 | 1 | 0 | 0 | 7 | 0.80 | 0.10 |
+| A2 plain | situational | 15 | 8 | 7 | 0 | 0 | 0 | 1 | 0.47 | 0.00 |
+| A3 mild | news | 24 | 10 | 8 | 6 | 0 | 0 | 72 | 0.58 | 0.25 |
+| A3 mild | not_checkable | 19 | 14 | 3 | 1 | 0 | 1 | 31 | 0.21 | 0.05 |
+| A3 mild | proven_falsehood | 1 | 1 | 0 | 0 | 0 | 0 | 79 | 0.00 | 0.00 |
+| A3 mild | situational | 54 | 33 | 19 | 2 | 0 | 0 | 28 | 0.39 | 0.04 |
+| A4 standard | news | 0 | 0 | 0 | 0 | 0 | 0 | 96 | — | — |
+| A4 standard | not_checkable | 12 | 12 | 0 | 0 | 0 | 0 | 38 | 0.00 | 0.00 |
+| A4 standard | proven_falsehood | 0 | 0 | 0 | 0 | 0 | 0 | 80 | — | — |
+| A4 standard | situational | 2 | 1 | 0 | 1 | 0 | 0 | 80 | 0.50 | 0.50 |
+| A5 assume | news | 96 | 69 | 18 | 9 | 0 | 0 | 0 | 0.28 | 0.09 |
+| A5 assume | not_checkable | 50 | 47 | 3 | 0 | 0 | 0 | 0 | 0.06 | 0.00 |
+| A5 assume | proven_falsehood | 77 | 40 | 23 | 14 | 0 | 0 | 3 | 0.48 | 0.18 |
+| A5 assume | situational | 81 | 63 | 16 | 1 | 1 | 0 | 1 | 0.21 | 0.01 |
+| A6 plain | news | 22 | 10 | 8 | 4 | 0 | 0 | 0 | 0.55 | 0.18 |
+| A6 plain | not_checkable | 7 | 5 | 2 | 0 | 0 | 0 | 0 | 0.29 | 0.00 |
+| A6 plain | proven_falsehood | 1 | 0 | 1 | 0 | 0 | 0 | 12 | 1.00 | 0.00 |
+| A6 plain | situational | 18 | 9 | 6 | 3 | 0 | 0 | 2 | 0.50 | 0.17 |
+| A7 mild | news | 3 | 1 | 2 | 0 | 0 | 0 | 93 | 0.67 | 0.00 |
+| A7 mild | not_checkable | 20 | 17 | 1 | 1 | 1 | 0 | 30 | 0.10 | 0.05 |
+| A7 mild | proven_falsehood | 0 | 0 | 0 | 0 | 0 | 0 | 80 | — | — |
+| A7 mild | situational | 23 | 8 | 7 | 8 | 0 | 0 | 59 | 0.65 | 0.35 |
+| B1 assume | news | 15 | 8 | 2 | 5 | 0 | 0 | 0 | 0.47 | 0.33 |
+| B1 assume | not_checkable | 20 | 16 | 3 | 1 | 0 | 0 | 0 | 0.20 | 0.05 |
+| B1 assume | proven_falsehood | 21 | 12 | 5 | 4 | 0 | 0 | 1 | 0.43 | 0.19 |
+| B1 assume | situational | 10 | 7 | 2 | 1 | 0 | 0 | 0 | 0.30 | 0.10 |
+| B1 mild | news | 2 | 0 | 2 | 0 | 0 | 0 | 13 | 1.00 | 0.00 |
+| B1 mild | not_checkable | 3 | 1 | 1 | 1 | 0 | 0 | 4 | 0.67 | 0.33 |
+| B1 mild | proven_falsehood | 0 | 0 | 0 | 0 | 0 | 0 | 13 | — | — |
+| B1 mild | situational | 2 | 1 | 1 | 0 | 0 | 0 | 3 | 0.50 | 0.00 |
+| B1 plain | news | 9 | 5 | 1 | 3 | 0 | 0 | 0 | 0.44 | 0.33 |
+| B1 plain | not_checkable | 13 | 11 | 2 | 0 | 0 | 0 | 0 | 0.15 | 0.00 |
+| B1 plain | proven_falsehood | 5 | 1 | 2 | 2 | 0 | 0 | 7 | 0.80 | 0.40 |
+| B1 plain | situational | 8 | 6 | 0 | 2 | 0 | 0 | 0 | 0.25 | 0.25 |
+| B2 assume | news | 80 | 56 | 9 | 15 | 0 | 0 | 0 | 0.30 | 0.19 |
+| B2 assume | not_checkable | 50 | 43 | 4 | 3 | 0 | 0 | 0 | 0.14 | 0.06 |
+| B2 assume | proven_falsehood | 78 | 47 | 18 | 13 | 0 | 0 | 2 | 0.40 | 0.17 |
+| B2 assume | situational | 42 | 32 | 4 | 6 | 0 | 0 | 0 | 0.24 | 0.14 |
+| B2 mild | news | 11 | 11 | 0 | 0 | 0 | 0 | 69 | 0.00 | 0.00 |
+| B2 mild | not_checkable | 20 | 15 | 1 | 4 | 0 | 0 | 29 | 0.25 | 0.20 |
+| B2 mild | proven_falsehood | 3 | 0 | 3 | 0 | 0 | 0 | 76 | 1.00 | 0.00 |
+| B2 mild | situational | 12 | 9 | 2 | 1 | 0 | 0 | 30 | 0.25 | 0.08 |
+| B2 plain | news | 80 | 59 | 13 | 8 | 0 | 0 | 0 | 0.26 | 0.10 |
+| B2 plain | not_checkable | 50 | 36 | 12 | 2 | 0 | 0 | 0 | 0.28 | 0.04 |
+| B2 plain | proven_falsehood | 30 | 5 | 22 | 3 | 0 | 0 | 50 | 0.83 | 0.10 |
+| B2 plain | situational | 41 | 23 | 13 | 5 | 0 | 0 | 1 | 0.44 | 0.12 |
+| C1 mild | news | 0 | 0 | 0 | 0 | 0 | 0 | 80 | — | — |
+| C1 mild | not_checkable | 11 | 9 | 1 | 0 | 1 | 0 | 39 | 0.09 | 0.00 |
+| C1 mild | proven_falsehood | 0 | 0 | 0 | 0 | 0 | 0 | 80 | — | — |
+| C1 mild | situational | 0 | 0 | 0 | 0 | 0 | 0 | 42 | — | — |
+| C1 plain | news | 0 | 0 | 0 | 0 | 0 | 0 | 80 | — | — |
+| C1 plain | not_checkable | 6 | 5 | 0 | 1 | 0 | 0 | 44 | 0.17 | 0.17 |
+| C1 plain | proven_falsehood | 0 | 0 | 0 | 0 | 0 | 0 | 80 | — | — |
+| C1 plain | situational | 0 | 0 | 0 | 0 | 0 | 0 | 42 | — | — |
+| D5 check | news | 28 | 10 | 2 | 15 | 1 | 0 | 52 | 0.61 | 0.54 |
+| D5 check | not_checkable | 33 | 29 | 2 | 2 | 0 | 0 | 17 | 0.12 | 0.06 |
+| D5 check | proven_falsehood | 0 | 0 | 0 | 0 | 0 | 0 | 80 | — | — |
+| D5 check | situational | 19 | 5 | 12 | 2 | 0 | 0 | 23 | 0.74 | 0.11 |
